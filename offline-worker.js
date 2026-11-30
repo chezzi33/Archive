@@ -1,5 +1,5 @@
 'use strict';
-const scope=new URL(self.registration.scope),prefix='archive-v3:'+scope.pathname+':',SHELL=prefix+'shell-3.0';
+const scope=new URL(self.registration.scope),prefix='archive-v3:'+scope.pathname+':',SHELL=prefix+'shell-3.1';
 const FILES=['./','index.html','app.js','cloud.js','cloud-config.js','style.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{let c=await caches.open(SHELL);for(let path of FILES){let r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error('Cannot cache app');await c.put(path,r)}await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
