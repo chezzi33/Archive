@@ -76,3 +76,9 @@
 .compact-labs .cl-lesson h3{font-size:13px;margin:0 0 4px}
 .compact-labs .cl-lesson p+p{margin-top:4px}
 @media(min-width:980px){.compact-labs .cl-stage>canvas,.compact-labs .cl-stage>svg{max-height:clamp(180px,calc(100dvh - 560px),510px)}.compact-labs .cl-sss-pair canvas{max-height:clamp(145px,calc(100dvh - 610px),420px)}}
+
+/* Compact reset action above the study controls. */
+.cl-controls>.cl-controls-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.cl-controls-head h3{margin:0}
+.cl-controls-head .cl-reset,.compact-labs .cl-controls-head .cl-reset{width:auto;min-height:24px;padding:3px 8px;font-size:11px;line-height:1.25;white-space:nowrap;flex:none}
+@media(pointer:coarse){.compact-labs .cl-controls-head .cl-reset{min-height:32px}}
