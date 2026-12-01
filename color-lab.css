@@ -19,7 +19,7 @@
 .cl-header-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .cl-header-tools button{white-space:nowrap;font-size:12px}
 .cl-header-tools button[aria-pressed=true]{background:var(--accent);color:var(--accentText,#fff);border-color:var(--accent)}
-.cl-lesson summary{cursor:pointer;font-size:13px;font-weight:600}.cl-lesson[open] summary{margin-bottom:6px}
+.cl-lesson{margin-top:10px}.cl-lesson h3{font-size:14px;line-height:1.35;margin:0 0 7px}.cl-lesson p{line-height:1.5;margin:0}.cl-lesson p+p{margin-top:6px}
 .compact-labs .cl-shell{padding:2px 0 8px;max-width:1500px}
 .compact-labs .cl-header{padding:0 0 8px;margin-bottom:9px;gap:8px;align-items:center}
 .compact-labs .cl-header h1{font-size:25px;margin:0 0 2px;line-height:1.2}
@@ -70,3 +70,9 @@
  .compact-labs .cl-sss-pair canvas{max-height:clamp(160px,calc(100dvh - 370px),420px)}
 }
 @media(max-width:700px){.compact-labs .cl-header-tools{gap:5px}.compact-labs .cl-group button{min-height:32px}.compact-labs .cl-header{flex-wrap:wrap}.compact-labs .cl-field input[type=range]{height:24px}.compact-labs .cl-field select{min-height:34px}.compact-labs .cl-picker summary{min-height:34px}}
+
+/* Permanent lesson notes: use the free space below the preview. */
+.compact-labs .cl-lesson{margin-top:6px}
+.compact-labs .cl-lesson h3{font-size:13px;margin:0 0 4px}
+.compact-labs .cl-lesson p+p{margin-top:4px}
+@media(min-width:980px){.compact-labs .cl-stage>canvas,.compact-labs .cl-stage>svg{max-height:clamp(180px,calc(100dvh - 560px),510px)}.compact-labs .cl-sss-pair canvas{max-height:clamp(145px,calc(100dvh - 610px),420px)}}

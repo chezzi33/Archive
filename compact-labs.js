@@ -15,7 +15,6 @@
     compact = Boolean(value); root.classList.toggle('compact-labs', compact);
     if(save) { try { localStorage.setItem(key, String(compact)); } catch {} }
     sync();
-    for(const lesson of document.querySelectorAll('.cl-lesson')) lesson.open = !compact;
     requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
   }
   window.LabDensity = { get enabled(){return compact}, sync, set: apply };
