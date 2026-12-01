@@ -14,3 +14,59 @@
 
 /* Individual study switches and group controls. */
 .cl-range-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cl-range-head>label:first-child{flex:1;min-width:85px}.cl-range-head output{white-space:nowrap;font-size:12px}.cl-range-head .cl-switch{display:flex;gap:4px;flex:none;font-weight:normal;color:var(--muted);font-size:11px;cursor:pointer}.cl-switch input,.cl-toggle-group input{width:17px;height:17px;accent-color:var(--accent);margin:0;flex:none;cursor:pointer}.cl-range-off>input[type=range]{opacity:.35;cursor:not-allowed}.cl-range-off .cl-range-head>label:first-child{color:var(--muted)}.cl-toggle-group{grid-column:1/-1;border:1px solid var(--line);border-radius:4px;background:var(--control);padding:8px 9px}.cl-toggle-group label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer}.cl-toggle-group small{margin-left:auto;color:var(--muted);font-weight:normal;white-space:nowrap}.cl-toggle-group input:focus-visible,.cl-switch input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* V3.9.5: compact mode is scoped to labs. Normal layout remains available. */
+.cl-header-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.cl-header-tools button{white-space:nowrap;font-size:12px}
+.cl-header-tools button[aria-pressed=true]{background:var(--accent);color:var(--accentText,#fff);border-color:var(--accent)}
+.cl-lesson summary{cursor:pointer;font-size:13px;font-weight:600}.cl-lesson[open] summary{margin-bottom:6px}
+.compact-labs .cl-shell{padding:2px 0 8px;max-width:1500px}
+.compact-labs .cl-header{padding:0 0 8px;margin-bottom:9px;gap:8px;align-items:center}
+.compact-labs .cl-header h1{font-size:25px;margin:0 0 2px;line-height:1.2}
+.compact-labs .cl-header p,.compact-labs .cl-panelhead p{font-size:12px;line-height:1.3;margin:0}
+.compact-labs .cl-kicker,.compact-labs .cl-count{font-size:9px;letter-spacing:1px}
+.compact-labs .cl-layout{gap:9px}
+.compact-labs .cl-menu{padding:6px;gap:5px}
+.compact-labs .cl-group{gap:1px}
+.compact-labs .cl-group h3{font-size:10px;padding:4px;margin:0}
+.compact-labs .cl-group button{font-size:12px;line-height:1.2;padding:5px 4px;gap:5px}
+.compact-labs .cl-panel{padding:10px;scroll-margin-top:70px}
+.compact-labs .cl-panelhead{margin-bottom:8px}
+.compact-labs .cl-panelhead h2{font-size:19px;line-height:1.2;margin:3px 0}
+.compact-labs .cl-study{gap:10px}
+.compact-labs .cl-controls{gap:6px 9px;align-content:start;align-items:start}
+.compact-labs .cl-controls h3{font-size:12px;line-height:1.3;margin:0}
+.compact-labs .cl-field{gap:3px}
+.compact-labs .cl-field label,.compact-labs .cl-check{font-size:12px;line-height:1.25}
+.compact-labs .cl-field input[type=range]{height:18px;min-height:0}
+.compact-labs .cl-field select{min-height:27px;font-size:12px;padding:3px 5px}
+.compact-labs .cl-check{gap:5px;min-height:19px}
+.compact-labs .cl-check input,.compact-labs .cl-switch input,.compact-labs .cl-toggle-group input{width:15px;height:15px}
+.compact-labs .cl-range-head{gap:3px;flex-wrap:wrap}
+.compact-labs .cl-range-head>label:first-child{min-width:70px}
+.compact-labs .cl-range-head output,.compact-labs .cl-range-head .cl-switch{font-size:10px}
+.compact-labs .cl-toggle-group{padding:4px 6px}
+.compact-labs .cl-toggle-group label{font-size:12px;gap:6px}
+.compact-labs .cl-picker summary{min-height:28px;padding:3px 5px;gap:5px;font-size:12px}
+.compact-labs .cl-picker-chip{width:28px;height:20px}
+.compact-labs .cl-reset{min-height:26px;font-size:12px;padding:4px 6px}
+.compact-labs .cl-lesson{padding:6px 8px}
+.compact-labs .cl-lesson p{font-size:12px;line-height:1.35}
+.compact-labs .cl-swatches{gap:4px;margin-top:5px;grid-template-columns:repeat(auto-fit,minmax(47px,1fr))}
+.compact-labs .cl-swatches button{font-size:9px;gap:2px;padding-bottom:2px}
+.compact-labs .cl-swatches small{font-size:9px}
+.compact-labs .cl-chip{height:29px}
+.compact-labs .cl-actions{margin-top:4px;gap:5px}
+.compact-labs .cl-actions button{padding:4px 7px;font-size:12px}
+.compact-labs .cl-drag-hint,.compact-labs .cl-sss-caption{font-size:10px;line-height:1.3;margin-top:4px}
+.compact-labs .cl-sss-pair b{font-size:10px;padding:2px}
+@media(min-width:980px){
+ .compact-labs main:has(>.cl-shell){max-width:1500px;padding:10px 14px 8px;min-height:calc(100dvh - 55px)}
+ .compact-labs .cl-layout{grid-template-columns:minmax(146px,172px) minmax(0,1fr)}
+ .compact-labs .cl-study{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .compact-labs .cl-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compact-labs .cl-controls>h3,.compact-labs .cl-controls>.cl-lesson,.compact-labs .cl-controls>.cl-reset,.compact-labs .cl-controls>.cl-toggle-group,.compact-labs .cl-controls>.cl-field:has([name=zone]),.compact-labs .cl-controls>.cl-field:has(.cl-picker[open]){grid-column:1/-1}
+ .compact-labs .cl-stage>canvas,.compact-labs .cl-stage>svg{max-height:clamp(180px,calc(100dvh - 385px),510px);width:100%;object-fit:contain}
+ .compact-labs .cl-sss-pair canvas{max-height:clamp(160px,calc(100dvh - 370px),420px)}
+}
+@media(max-width:700px){.compact-labs .cl-header-tools{gap:5px}.compact-labs .cl-group button{min-height:32px}.compact-labs .cl-header{flex-wrap:wrap}.compact-labs .cl-field input[type=range]{height:24px}.compact-labs .cl-field select{min-height:34px}.compact-labs .cl-picker summary{min-height:34px}}
