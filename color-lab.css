@@ -19,7 +19,7 @@
 .cl-header-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .cl-header-tools button{white-space:nowrap;font-size:12px}
 .cl-header-tools button[aria-pressed=true]{background:var(--accent);color:var(--accentText,#fff);border-color:var(--accent)}
-.cl-lesson{margin-top:10px}.cl-lesson h3{font-size:14px;line-height:1.35;margin:0 0 7px}.cl-lesson p{line-height:1.5;margin:0}.cl-lesson p+p{margin-top:6px}
+.cl-lesson{margin-top:10px}.cl-lesson h3{font-size:14px;line-height:1.35;margin:0 0 8px}.cl-lesson p{line-height:1.62;margin:0}.cl-lesson p strong{color:var(--text);font-weight:700}.cl-lesson p+p{margin-top:10px}
 .compact-labs .cl-shell{padding:2px 0 8px;max-width:1500px}
 .compact-labs .cl-header{padding:0 0 8px;margin-bottom:9px;gap:8px;align-items:center}
 .compact-labs .cl-header h1{font-size:25px;margin:0 0 2px;line-height:1.2}
@@ -50,8 +50,8 @@
 .compact-labs .cl-picker summary{min-height:28px;padding:3px 5px;gap:5px;font-size:12px}
 .compact-labs .cl-picker-chip{width:28px;height:20px}
 .compact-labs .cl-reset{min-height:26px;font-size:12px;padding:4px 6px}
-.compact-labs .cl-lesson{padding:6px 8px}
-.compact-labs .cl-lesson p{font-size:12px;line-height:1.35}
+.compact-labs .cl-lesson{padding:8px 10px}
+.compact-labs .cl-lesson p{font-size:12px;line-height:1.55}
 .compact-labs .cl-swatches{gap:4px;margin-top:5px;grid-template-columns:repeat(auto-fit,minmax(47px,1fr))}
 .compact-labs .cl-swatches button{font-size:9px;gap:2px;padding-bottom:2px}
 .compact-labs .cl-swatches small{font-size:9px}
@@ -73,8 +73,8 @@
 
 /* Permanent lesson notes: use the free space below the preview. */
 .compact-labs .cl-lesson{margin-top:6px}
-.compact-labs .cl-lesson h3{font-size:13px;margin:0 0 4px}
-.compact-labs .cl-lesson p+p{margin-top:4px}
+.compact-labs .cl-lesson h3{font-size:13px;margin:0 0 6px}
+.compact-labs .cl-lesson p strong{color:var(--text);font-weight:700}.compact-labs .cl-lesson p+p{margin-top:8px}
 @media(min-width:980px){.compact-labs .cl-stage>canvas,.compact-labs .cl-stage>svg{max-height:clamp(180px,calc(100dvh - 560px),510px)}.compact-labs .cl-sss-pair canvas{max-height:clamp(145px,calc(100dvh - 610px),420px)}}
 
 /* Compact reset action above the study controls. */
