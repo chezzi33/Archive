@@ -5,3 +5,49 @@
 .ml-stage.ml-floor::before{content:"";position:absolute;left:var(--shadow-x,50%);top:var(--shadow-y,84%);width:var(--shadow-w,68%);height:12%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(0,0,0,.50),rgba(0,0,0,.18) 38%,transparent 71%);pointer-events:none}.ml-stage canvas{position:relative;z-index:1}.ml-error{z-index:2}
 
 .ml-advancedbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:8px 0 12px}.ml-advancedbar .ml-field{min-width:150px}.ml-quality{display:flex;gap:5px;align-items:center;font-size:12px}.ml-quality select{width:auto}.ml-sheetcontrols{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.ml-sheetcontrols select{width:auto}.ml-root [data-sheetcanvas]{width:100%;height:auto;border:1px solid var(--line)}.ml-root [data-sheetbox]{margin-bottom:12px}.ml-group input[type=file]{max-width:100%;font-size:11px}.ml-group details a{color:var(--accent);text-decoration:underline}.ml-group details small{overflow-wrap:anywhere;display:block;color:var(--muted);font-size:10px}.ml-group details p{margin:5px 0}.ml-group details input{margin:4px 0}.ml-group details label{margin-top:6px}.ml-group details button{margin:5px 0}.ml-advancedbar [data-passnote]{flex:1;min-width:100px}
+
+/* V3.10.3 — compact Material Lab workspace; scoped to this lab only. */
+main:has(> .ml-root){max-width:max(var(--width,1180px),1400px);padding-top:10px}
+.ml-root{padding:0 0 10px}
+.ml-root [hidden]{display:none!important}
+.ml-root .ml-head{padding:0 0 8px;margin-bottom:8px;gap:5px}
+.ml-root .ml-head h1{font-size:22px;line-height:1.2;margin:2px 0}
+.ml-root .ml-head p{font-size:12px}
+.ml-root .ml-layout{grid-template-columns:164px minmax(0,1fr);gap:8px}
+.ml-root .ml-menu{padding:4px;gap:2px}
+.ml-root .ml-menu button{padding:6px 5px}
+.ml-root .ml-panel{padding:9px}
+.ml-root .ml-panelhead{gap:6px}
+.ml-root .ml-panelhead h2{font-size:18px;margin-bottom:1px}
+.ml-root .ml-panelhead p{font-size:12px}
+.ml-root .ml-toolbar{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center;margin:8px 0;border-bottom:1px solid var(--line);padding-bottom:7px}
+.ml-root .ml-actions,.ml-root .ml-advancedbar{margin:0;gap:5px;align-items:center}
+.ml-root .ml-actions button,.ml-root .ml-advancedbar button{padding:4px 7px}
+.ml-root .ml-advancedbar .ml-field{display:flex;align-items:center;gap:5px;min-width:0}
+.ml-root .ml-advancedbar .ml-field>span{white-space:nowrap}
+.ml-root .ml-advancedbar select{width:auto;max-width:170px}
+.ml-root .ml-advancedbar [data-passnote]{font-size:10px;min-width:0;flex-basis:100%}
+.ml-root .ml-work,.ml-root .ml-work.ml-wide-compare{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:8px;align-items:start}
+.ml-root .ml-wide-compare .ml-controls,.ml-root .ml-controls{grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
+.ml-root .ml-visual{position:sticky;top:66px;gap:5px}
+.ml-root .ml-views.ml-compare{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ml-root .ml-viewbar{padding:2px 0 5px;gap:3px}
+.ml-root .ml-stage canvas{aspect-ratio:1.1;max-height:52vh}
+.ml-root .ml-wide-compare .ml-stage canvas{aspect-ratio:1;max-height:48vh}
+.ml-root .ml-palette button{height:26px}
+.ml-root .ml-hint{font-size:10px;padding:2px 0}
+.ml-root .ml-controltabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;position:sticky;top:66px;z-index:3;background:var(--paper);padding:0 0 3px}
+.ml-root .ml-controltabs button{font-size:12px;min-height:32px;padding:5px 4px;white-space:normal}
+.ml-root .ml-controltabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accentText,#fff)}
+.ml-root .ml-group,.ml-root .ml-teach{padding:8px;gap:5px;min-width:0;overflow-wrap:anywhere}
+.ml-root .ml-group h3{padding-bottom:4px}
+.ml-root .ml-grid{gap:5px 8px}
+.ml-root .ml-field{gap:2px;font-size:12px}
+.ml-root .ml-field input[type=range]{margin:1px 0;min-height:19px}
+.ml-root .ml-group details summary{padding:5px 0}
+.ml-root .ml-teach h3{font-size:15px}
+.ml-root .ml-teach p{line-height:1.55}
+.ml-root .ml-study-picker{display:none}
+@media(max-width:1050px){.ml-root .ml-layout{grid-template-columns:minmax(0,1fr)}.ml-root .ml-menu{display:none}.ml-root .ml-study-picker{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.ml-root .ml-study-picker select{flex:1}.ml-root .ml-work,.ml-root .ml-work.ml-wide-compare{grid-template-columns:minmax(0,1fr) minmax(285px,1fr)}}
+@media(max-width:700px){.ml-root .ml-work,.ml-root .ml-work.ml-wide-compare{grid-template-columns:minmax(0,1fr)}.ml-root .ml-visual,.ml-root .ml-controltabs{position:static}.ml-root .ml-stage canvas{aspect-ratio:1.35;max-height:48vh}.ml-root .ml-wide-compare .ml-stage canvas{aspect-ratio:1;max-height:38vh}.ml-root .ml-viewbar select{width:auto;max-width:100%}.ml-root .ml-controltabs button{min-height:40px}.ml-root .ml-field input[type=range]{min-height:24px}.ml-root .ml-toolbar{gap:6px}.ml-root .ml-advancedbar .ml-field{flex-wrap:wrap}}
+@media(max-width:390px){.ml-root .ml-views.ml-compare{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-root .ml-grid{grid-template-columns:minmax(0,1fr)}.ml-root .ml-palette{grid-template-columns:repeat(5,minmax(0,1fr))}.ml-root .ml-palette button{font-size:7px;padding:0}.ml-root .ml-viewbar select{width:100%}}
