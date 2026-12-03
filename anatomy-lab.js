@@ -154,4 +154,10 @@ function mount(host){unmount();let active=true,root=document.createElement('sect
  storage(p,cacheKey).catch(()=>{});
  }catch(e){if(active){loadStatus=e.message||'The supplied skeletons could not be loaded.';build()}}})();
 }
-function unmount(){cleanup?.();cleanup=null;}window.AnatomyLab={mount,unmount};})();
+function unmount(){cleanup?.();cleanup=null;}window.AnatomyLab={mount,unmount,perspectiveRenderer:renderer,perspectivePoses:Object.keys(posePresets),perspectiveGeometry(p,pose='Neutral'){
+ if(p?.format!=='nerinchive-anatomy-1'||p.parts?.length!==26)throw Error('Invalid supplied skeleton');
+ let s=initial(5);applyPose(s,pose);let ts=poseTransforms(s),parts=p.parts.map(decode),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<parts.length;i++){let m=parts[i],R=ts.T[i].r;for(let j=0;j<m.p.length;j+=3){let v=Array.from(m.p.subarray(j,j+3)),q;if(i===3){let a=at(ts.P,v),b=at(ts.torso,v),t=clamp((v[1]-103)/30,0,1);q=a.map((x,k)=>x+(b[k]-x)*t)}else q=at(ts.T[i],v);let n=mv(R,Array.from(m.n.subarray(j,j+3)));m.p.set(q,j);m.n.set(n,j);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k]);}}}
+ for(let m of parts)for(let j=0;j<m.p.length;j+=3){m.p[j]/=100;m.p[j+1]=(m.p[j+1]-lo[1])/100;m.p[j+2]/=100;}
+ return {parts,lo:[lo[0]/100,0,lo[2]/100],hi:[hi[0]/100,(hi[1]-lo[1])/100,hi[2]/100]};
+}};})();
