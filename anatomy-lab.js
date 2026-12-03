@@ -14,11 +14,11 @@ const I=[1,0,0,0,1,0,0,0,1], mv=(m,p)=>[m[0]*p[0]+m[1]*p[1]+m[2]*p[2],m[3]*p[0]+
 const rot=(axis,deg)=>{let [x,y,z]=norm(axis),c=Math.cos(rad(deg)),s=Math.sin(rad(deg)),t=1-c;return [t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c]};
 const tr=(r=I,t=[0,0,0])=>({r,t}),at=(a,p)=>add(mv(a.r,p),a.t),around=(p,r)=>tr(r,sub(p,mv(r,p))),compose=(a,b)=>tr(mm(a.r,b.r),at(a,b.t)),X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
-let pack=null,decoded=null,cleanup=null,study=0,persisted=false,packOwner=null; const states=new Map();
+let pack=null,decoded=null,cleanup=null,study=0; const states=new Map();
 function bytes(s){let x=atob(s),a=new Uint8Array(x.length);for(let i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return a.buffer}
 function decode(m){if(!m||!Number.isInteger(m.nv)||m.nv<1||m.nv>65535||!Number.isInteger(m.nf)||m.nf<1||m.nf>200000)throw Error('Invalid model geometry');let p=new Int16Array(bytes(m.p)),n=new Int8Array(bytes(m.n)),f=new Uint16Array(bytes(m.f));if(p.length!==m.nv*3||n.length!==p.length||f.length!==m.nf*3||f.some(i=>i>=m.nv))throw Error('Invalid geometry buffers');return {p:Float32Array.from(p,x=>x/100),n:Float32Array.from(n,x=>x/127),f};}
 function usePack(p){if(p?.format!=='nerinchive-anatomy-1'||p.parts?.length!==26||p.scans?.length!==2)throw Error('Choose the Nerinchive anatomy model pack (.json).');decoded={parts:p.parts.map(decode),scans:p.scans.map(decode),simpleTorso:p.simpleTorso?.map(decode)};pack=p;}
-// Only the three supplied skeletons are accepted. The online asset is owner-private.
+// Only the three supplied skeletons are accepted. The fixed asset is served by GitHub Pages.
 const fixedHash='6de1f36e0ca8944055ee41c48958262839ae8aa8a03405356b242d95b53537cb';
 async function verifyFixed(p){if(!p)return false;try{let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(p)));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')===fixedHash}catch{return false}}
 function db(){return new Promise((res,rej)=>{let q=indexedDB.open('nerinchive-anatomy-models',1);q.onupgradeneeded=()=>q.result.createObjectStore('models');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
@@ -114,7 +114,7 @@ function overlay(ctx,s,cam,ts,w,h){ctx.clearRect(0,0,w,h);const proj=(p,i)=>cam.
  if(s.land){let list=landmarks.filter(x=>visible(x[3],s));for(let x of list){let p=proj(x[2],x[3]),active=x===landmarks[s.landmark];circle(p,active?5:3,active?'#ffe0a0':'#f0bb6d');if(active||study!==4)label(p,x[0])}}
 }
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mount(host){unmount();let active=true,root=document.createElement('section'),frame=0,play=0,observer=null,rend=null,events=null,lastRender=0,moving=false,settle=0;root.className='al-root';host.replaceChildren(root);function dispose(){cancelAnimationFrame(frame);cancelAnimationFrame(play);clearTimeout(settle);frame=play=0;observer?.disconnect();events?.abort();rend?.dispose();rend=null;}cleanup=()=>{active=false;dispose();decoded=null;pack=null;packOwner=null};
+function mount(host){unmount();let active=true,root=document.createElement('section'),frame=0,play=0,observer=null,rend=null,events=null,lastRender=0,moving=false,settle=0;root.className='al-root';host.replaceChildren(root);function dispose(){cancelAnimationFrame(frame);cancelAnimationFrame(play);clearTimeout(settle);frame=play=0;observer?.disconnect();events?.abort();rend?.dispose();rend=null;}cleanup=()=>{active=false;dispose();decoded=null;pack=null};
  root.innerHTML=`<header class="al-head"><div><h1>Anatomy Lab</h1><p>Skeletal structure, proportions and movement for figure drawing.</p></div><span>6 studies · skeletal anatomy</span></header><div class="al-layout"><nav class="al-menu" aria-label="Anatomy studies">${titles.map((t,i)=>`<button data-study="${i}"><small>${i+1}</small> ${t}</button>`).join('')}</nav><div class="al-panel"></div></div>`;
  let panel=root.querySelector('.al-panel');const $=q=>panel.querySelector(q);
  let loadStatus='Loading the supplied skeletons…';
@@ -140,12 +140,18 @@ function mount(host){unmount();let active=true,root=document.createElement('sect
  $('[data-save]').onclick=()=>{let c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;let g=c.getContext('2d');g.fillStyle=s.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(canvas,0,0);g.drawImage(over,0,0,c.width,c.height);let a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='Nerinchive-anatomy-study.png';a.click()};observer=new ResizeObserver(queue);observer.observe(canvas.parentElement);controls();queue();}
  build();(async()=>{try{
  if(window.NerinchiveAnatomyPreviewPack){if(active){usePack(window.NerinchiveAnatomyPreviewPack);build()}return}
- let owner=typeof Cloud!=='undefined'?Cloud.user()?.id:null,cacheKey=owner?'fixed-v1:'+owner:'fixed-v1-local';
- let cached=null;try{cached=await storage(undefined,cacheKey)||await storage()}catch{}
- if(await verifyFixed(cached)){if(active){usePack(cached);packOwner=owner;persisted=true;build()}return}
- if(!owner||typeof Cloud.anatomyModels!=='function')throw Error('The private skeleton asset has not been set up. Follow the one-time private storage instructions included with this update.');
- let response;try{response=await Cloud.anatomyModels()}catch{throw Error('The fixed private skeletons are not available yet. Follow the one-time private storage setup in the update ZIP, then reopen Anatomy Lab.')}let p=await response.json();if(!await verifyFixed(p))throw Error('The private asset does not match the supplied skeletons.');
- try{await storage(p,cacheKey)}catch{}if(active){usePack(p);packOwner=owner;build()}
+ const cacheKey='github-fixed:'+fixedHash;
+ let cached=null;try{cached=await storage(undefined,cacheKey)}catch{}
+ if(!active)return;
+ if(await verifyFixed(cached)){if(active){usePack(cached);build()}return}
+ if(!active)return;
+ const assetURL=new URL('./anatomy-models.json',document.baseURI);
+ let response;try{response=await fetch(assetURL,{cache:'default',credentials:'same-origin'})}catch{throw Error('Could not download the skeletons. Check your internet connection and reopen Anatomy Lab.')}
+ if(!response.ok)throw Error('The skeleton file is missing or unavailable (HTTP '+response.status+'). Upload anatomy-models.json alongside index.html on GitHub, then refresh the website.');
+ let p;try{p=await response.json()}catch{throw Error('The skeleton file could not be read. Upload the original anatomy-models.json from this update.');}
+ if(!await verifyFixed(p))throw Error('The skeleton file does not match the supplied models. Replace anatomy-models.json with the file from this update.');
+ if(active){usePack(p);build()}
+ storage(p,cacheKey).catch(()=>{});
  }catch(e){if(active){loadStatus=e.message||'The supplied skeletons could not be loaded.';build()}}})();
 }
 function unmount(){cleanup?.();cleanup=null;}window.AnatomyLab={mount,unmount};})();
