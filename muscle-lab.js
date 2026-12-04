@@ -1,12 +1,15 @@
-/* Muscle Lab — private reference images, no external dependencies. */
+/* Muscle Lab — bundled book references; personal images remain in browser storage. */
 window.MuscleLab=(()=>{
-let cleanup=null;const all=window.MuscleStudyData;
+let cleanup=null, publicPackPromise=null;const all=window.MuscleStudyData;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ns=()=>`nerinchive-muscle-v1:${typeof Cloud!=='undefined'?Cloud.user()?.id||'local':'preview'}`;
 function db(){return new Promise((ok,no)=>{let r=indexedDB.open('NerinchiveMuscleReferences',1);r.onupgradeneeded=()=>r.result.createObjectStore('packs');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function storage(mode,value,key=ns()){let d=await db();return new Promise((ok,no)=>{let t=d.transaction('packs',mode==='get'?'readonly':'readwrite'),s=t.objectStore('packs'),r=mode==='get'?s.get(key):mode==='delete'?s.delete(key):s.put(value,key);t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})}
 const needed=new Set(all.flatMap(e=>e.images.map(i=>i.key)));
 function validate(p){if(p?.format!=='nerinchive-muscle-v1'||!p.images||typeof p.images!=='object')throw Error('Choose the Nerinchive private reference pack JSON.');let images={};for(let k of needed){let v=p.images[k];if(typeof v!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v))throw Error('Reference pack is incomplete: '+k);images[k]=v}return {format:p.format,revision:p.revision==='3.13.3'?p.revision:'legacy',images}}
+
+// The bundled reference pack is requested only when this lab is opened.
+function loadPublicPack(){if(!publicPackPromise){publicPackPromise=fetch(new URL('./muscle-references.json?v=3.13.8-public',document.baseURI)).then(r=>{if(!r.ok)throw Error('Bundled references unavailable ('+r.status+').');return r.json()}).then(validate).catch(e=>{publicPackPromise=null;throw e})}return publicPackPromise}
 
 // Match the artwork viewer: free image canvas, actual pixel scale, compositor-only motion.
 function wheelAction(e){
@@ -83,7 +86,7 @@ function setupReferencePane(el,signal){
  signal.addEventListener('abort',()=>{observer.disconnect();if(p.frame)cancelAnimationFrame(p.frame);p.frame=0;for(const id of p.points.keys()){if(el.hasPointerCapture(id))el.releasePointerCapture(id)}p.points.clear();delete el._zoom},{once:true});
 }
 
-function mount(host){unmount();let active=true,ac=new AbortController(),sig=ac.signal,pack=null,id=all[0].id,first=0,second=1,compare=false,query='',status='Loading private references…',openRegions=new Set([all[0].region]);try{id=localStorage.getItem(ns()+':study')||id;if(!all.some(e=>e.id===id))id=all[0].id}catch{}
+function mount(host){unmount();let active=true,ac=new AbortController(),sig=ac.signal,pack=null,id=all[0].id,first=0,second=1,compare=false,query='',status='Loading included book references…',openRegions=new Set([all[0].region]);try{id=localStorage.getItem(ns()+':study')||id;if(!all.some(e=>e.id===id))id=all[0].id}catch{}
 openRegions.add(all.find(e=>e.id===id).region);
 const personalNS=ns()+':personal:', personal=new Map(), pending=new Map();let personalStatus='',busy=false,uploadTarget=id;
 function own(study=id){return personal.get(study)||[]}
@@ -97,7 +100,7 @@ async function addImages(files,study=id){if(!active||busy||!files.length)return;
 async function removeOwn(key,study=id){if(busy)return;busy=true;try{let current=await loadOwn(study),item=current.find(m=>m.key===key);if(!item||!confirm('Remove this personal image? Book illustrations will not be changed.'))return;let next=current.filter(m=>m.key!==key);try{await saveOwn(study,next)}catch(e){ownStat('Could not remove the saved image: '+e.message);return}if(active&&id===study){first=0;second=1;render();ownStat('Personal image removed.')}}finally{busy=false}}
 function refreshOwn(study){loadOwn(study).then(()=>{if(active&&id===study)render()})}
 
-host.innerHTML=`<div class="ml-root"><header class="ml-head"><div><h1>Muscle Lab</h1><p class="ml-muted">Muscular anatomy for artists · ${all.length} studies · Stonehouse’s Anatomy (2020)</p></div><details class="ml-pack"><summary>Private reference pack</summary><div class="ml-tools"><button data-ml-import>Import / replace reference pack</button><button data-ml-sync>Save to private cloud</button><button data-ml-fetch>Load from private cloud</button><button data-ml-remove>Remove local copy</button></div><input type="file" data-ml-file accept=".json,application/json" hidden><input type="file" data-ml-own-file accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" multiple hidden><p class="ml-note" data-ml-status></p><p class="ml-note">Book images are not in the public website. Cloud sync requires the optional one-time private storage setup.</p></details></header><div class="ml-layout"><aside class="ml-menu"><input type="search" placeholder="Find a muscle…" aria-label="Find a muscle" data-ml-search><div data-ml-menu></div></aside><section class="ml-main" data-ml-main></section></div></div>`;
+host.innerHTML=`<div class="ml-root"><header class="ml-head"><div><h1>Muscle Lab</h1><p class="ml-muted">Muscular anatomy for artists · ${all.length} studies · Stonehouse’s Anatomy (2020)</p></div><details class="ml-pack"><summary>Private reference pack</summary><div class="ml-tools"><button data-ml-import>Import / replace reference pack</button><button data-ml-sync>Save to private cloud</button><button data-ml-fetch>Load from private cloud</button><button data-ml-remove>Remove local copy</button></div><input type="file" data-ml-file accept=".json,application/json" hidden><input type="file" data-ml-own-file accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" multiple hidden><p class="ml-note" data-ml-status></p><p class="ml-note">The included book references load automatically. These optional controls are a fallback if the bundled file is missing. Personal images are saved separately.</p></details></header><div class="ml-layout"><aside class="ml-menu"><input type="search" placeholder="Find a muscle…" aria-label="Find a muscle" data-ml-search><div data-ml-menu></div></aside><section class="ml-main" data-ml-main></section></div></div>`;
 let root=host.querySelector('.ml-root'),$=s=>root.querySelector(s),main=$('[data-ml-main]'),menu=$('[data-ml-menu]'),isCloud=typeof Cloud!=='undefined'&&!!Cloud.user?.()&&typeof Cloud.musclePack==='function';
 if(!isCloud){$('[data-ml-sync]').hidden=true;$('[data-ml-fetch]').hidden=true}
 function stat(s){status=s;if(active){$('[data-ml-status]').textContent=s;root.querySelector('.ml-pack summary').textContent=pack?.revision==='3.13.3'?'Private reference pack · corrected v3.13.3':pack?'Private reference pack · older edition':'Private reference pack'}}
@@ -131,7 +134,7 @@ root.addEventListener('dragover',ev=>{let area=ev.target.closest('[data-ml-drop]
 root.addEventListener('dragleave',ev=>{let area=ev.target.closest('[data-ml-drop]');if(area&&!area.contains(ev.relatedTarget))area.classList.remove('ml-drop-active')},{signal:sig});
 root.addEventListener('drop',ev=>{let area=ev.target.closest('[data-ml-drop]');if(!area)return;ev.preventDefault();ev.stopPropagation();area.classList.remove('ml-drop-active');let files=[...(ev.dataTransfer?.files||[])];if(files.length)addImages(files,id)},{signal:sig});
 list();render();stat(status);refreshOwn(id);
-(async()=>{let inline=document.getElementById('ml-embedded-pack');try{if(inline){pack=validate(JSON.parse(inline.textContent));if(active){stat('Private preview — embedded references.');render()}return}let v=await storage('get');if(!active)return;if(v){pack=validate(v);stat('Private references loaded from this browser.');render();return}}catch{}if(!active)return;if(isCloud)await fetchCloud();else stat('Import the private reference pack to view illustrations.')})();
+(async()=>{let inline=document.getElementById('ml-embedded-pack');try{pack=inline?validate(JSON.parse(inline.textContent)):await loadPublicPack();if(!active)return;stat('Included book references loaded.');$('[data-ml-status]').textContent='All book references included. Personal images remain local.';root.querySelector('.ml-pack').hidden=true;render();return}catch{}try{let v=await storage('get');if(!active)return;if(v){pack=validate(v);stat('Private references loaded from this browser.');render();return}}catch{}if(!active)return;if(isCloud)await fetchCloud();else stat('Import the private reference pack to view illustrations.')})();
 cleanup=()=>{active=false;closeOwnMenu();ac.abort();for(let a of viewControllers)a.abort()}}
 function unmount(){cleanup?.();cleanup=null}
 return {mount,unmount};})();
