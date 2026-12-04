@@ -1,5 +1,5 @@
 'use strict';
-const scope=new URL(self.registration.scope),prefix='archive-v3:'+scope.pathname+':',SHELL=prefix+'shell-3.15.4';
+const scope=new URL(self.registration.scope),prefix='archive-v3:'+scope.pathname+':',SHELL=prefix+'shell-3.15.5';
 const FILES=['./','index.html','app.js','cloud.js','cloud-config.js','style.css','color-lab.css','color-lab.js','shape-lab.css','shape-lab.js','material-lab.js','material-lab.css','anatomy-lab.js','anatomy-lab.css','perspective-lab.js','perspective-lab.css','muscle-lab.css','muscle-lab.js','muscle-data.js','muscle-explorer.js','muscle-explorer.css','compact-labs.js','head-model.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{let c=await caches.open(SHELL);for(let path of FILES){let r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error('Cannot cache app');await c.put(path,r)}await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

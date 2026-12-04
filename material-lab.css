@@ -51,3 +51,10 @@ main:has(> .ml-root){max-width:max(var(--width,1180px),1400px);padding-top:10px}
 @media(max-width:1050px){.ml-root .ml-layout{grid-template-columns:minmax(0,1fr)}.ml-root .ml-menu{display:none}.ml-root .ml-study-picker{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.ml-root .ml-study-picker select{flex:1}.ml-root .ml-work,.ml-root .ml-work.ml-wide-compare{grid-template-columns:minmax(0,1fr) minmax(285px,1fr)}}
 @media(max-width:700px){.ml-root .ml-work,.ml-root .ml-work.ml-wide-compare{grid-template-columns:minmax(0,1fr)}.ml-root .ml-visual,.ml-root .ml-controltabs{position:static}.ml-root .ml-stage canvas{aspect-ratio:1.35;max-height:48vh}.ml-root .ml-wide-compare .ml-stage canvas{aspect-ratio:1;max-height:38vh}.ml-root .ml-viewbar select{width:auto;max-width:100%}.ml-root .ml-controltabs button{min-height:40px}.ml-root .ml-field input[type=range]{min-height:24px}.ml-root .ml-toolbar{gap:6px}.ml-root .ml-advancedbar .ml-field{flex-wrap:wrap}}
 @media(max-width:390px){.ml-root .ml-views.ml-compare{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-root .ml-grid{grid-template-columns:minmax(0,1fr)}.ml-root .ml-palette{grid-template-columns:repeat(5,minmax(0,1fr))}.ml-root .ml-palette button{font-size:7px;padding:0}.ml-root .ml-viewbar select{width:100%}}
+
+/* Stable toolbar and canvas sizing while adaptive rendering changes resolution. */
+.ml-root .ml-toolbar>.ml-actions,.ml-root .ml-toolbar>.ml-advancedbar{flex:1 1 100%;min-width:0}
+.ml-root .ml-actions>[data-perf]{flex:0 0 190px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;font-size:12px}
+.ml-root .ml-actions>button,.ml-root .ml-actions>.ml-check,.ml-root .ml-actions>.ml-quality{flex-shrink:0}
+.ml-root .ml-stage{contain:layout paint}
+@media(max-width:480px){.ml-root .ml-actions>[data-perf]{flex-basis:100%}}
