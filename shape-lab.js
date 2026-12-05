@@ -90,7 +90,19 @@ function drawReilly(canvas,s,small){
  for(let i=0;i<reillyEdges.length;i+=2){const a=reillyEdges[i],b=reillyEdges[i+1],ax=coords[2*a],ay=coords[2*a+1],bx=coords[2*b],by=coords[2*b+1],da=depth[a],db=depth[b],dx=bx-ax,dy=by-ay,n=Math.max(1,Math.min(12,Math.ceil(Math.hypot(dx,dy)/5)));let last=-1,run=0;for(let j=0;j<n;j++){const t=(j+.5)/n,x=ax+dx*t,y=ay+dy*t,z=s.orthographic?da+(db-da)*t:1/((1-t)/da+t/db);const hidden=z>surfaceDepth(x,y)+.055?0:1;if(last!==hidden){if(last!==-1){paths[last].moveTo(ax+dx*run/n,ay+dy*run/n);paths[last].lineTo(ax+dx*j/n,ay+dy*j/n)}last=hidden;run=j;}}if(last!==-1){paths[last].moveTo(ax+dx*run/n,ay+dy*run/n);paths[last].lineTo(bx,by)}}
  if(backAlpha>0){ctx.globalAlpha=backAlpha;ctx.stroke(paths[0]);}ctx.globalAlpha=1;ctx.stroke(paths[1]);canvas.dataset.renderer='reilly-lines';
 }
-function chooseShape(k){if(k==='loomis'&&state.shape==='loomis'){state=modelDefaults(k);return}if(k==='reilly'&&state.shape!=='reilly'){solidState={...state};state={...(reillyState||reillyDefaults)}}else if(k!=='reilly'&&state.shape==='reilly'){reillyState={...state};state=assetNames.includes(k)?modelDefaults(k):{...(solidState||defaults),shape:k,zoom:1,panX:0,panY:0}}else if(k!==state.shape){if(assetNames.includes(k))state=modelDefaults(k);else{state.shape=k;state.zoom=1;state.panX=state.panY=0}}}
+// Construction heads have dedicated diagram settings; never inherit those into solid studies.
+function chooseShape(k){
+ const construction=v=>v==='loomis'||v==='reilly',previous=state.shape;
+ if(k===previous){if(k==='loomis')state=modelDefaults(k);return}
+ if(construction(previous)){
+  if(previous==='reilly')reillyState={...state};
+  if(construction(k)){state=k==='reilly'?{...(reillyState||reillyDefaults)}:modelDefaults(k);return}
+  state=solidState?.shape===k?{...solidState}:assetNames.includes(k)?modelDefaults(k):{...(solidState||defaults),shape:k};
+  Object.assign(state,{zoom:assetNames.includes(k)?modelDefaults(k).zoom:1,panX:0,panY:0});return;
+ }
+ if(construction(k)){solidState={...state};state=k==='reilly'?{...(reillyState||reillyDefaults)}:modelDefaults(k);return}
+ if(assetNames.includes(k))state=modelDefaults(k);else Object.assign(state,{shape:k,zoom:1,panX:0,panY:0});
+}
 function draw(canvas,s,small=false,fast=false){
  const fit=(w)=>{w=Math.round(w);let h=Math.round(w*(canvas.clientHeight||w/1.25)/Math.max(1,canvas.clientWidth||w));h=Math.max(1,h);const limit=w;if(h>limit){w=Math.max(1,Math.round(w*limit/h));h=limit}if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}};
  const css=small?canvas.width:Math.max(280,Math.round(canvas.clientWidth||640)),base=Math.min(760,css),dpr=Math.max(1,window.devicePixelRatio||1);
