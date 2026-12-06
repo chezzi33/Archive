@@ -82,3 +82,19 @@
 .cl-controls-head h3{margin:0}
 .cl-controls-head .cl-reset,.compact-labs .cl-controls-head .cl-reset{width:auto;min-height:24px;padding:3px 8px;font-size:11px;line-height:1.25;white-space:nowrap;flex:none}
 @media(pointer:coarse){.compact-labs .cl-controls-head .cl-reset{min-height:32px}}
+
+/* Contrast Lab: preserve the three-way comparison at small heights. */
+.cl-contrast-study .cl-stage>svg{max-height:none!important;width:100%;height:auto;object-fit:contain}
+.cl-contrast-study .cl-stage{background:var(--paper)}
+@media(min-width:980px){.cl-study.cl-contrast-study{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+@media(max-width:700px){.cl-contrast-study .cl-stage>svg{min-height:150px}}
+.cl-contrast-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+.cl-contrast-presets button{display:flex;align-items:center;gap:5px;text-align:left;font-size:10px;min-width:0;padding:5px;line-height:1.2;white-space:normal}
+.cl-contrast-presets button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cl-mini-orb{flex:none;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 36% 29%,var(--orb-light) 0 19%,transparent 20%),radial-gradient(circle at 42% 34%,var(--orb-base) 0 50%,var(--orb-shade) 52% 100%);box-shadow:inset 0 0 0 1.5px var(--orb-rim)}
+@media(max-width:530px){.cl-contrast-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Seven-region palette thumbnails: actual approved SVG, not a gradient imitation. */
+.cl-contrast-presets .cl-mini-orb{display:block;width:30px;height:30px;flex:none;background:none;box-shadow:none;border-radius:0;max-width:30px}
+.cl-contrast-study .cl-swatches{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+.cl-contrast-study .cl-swatches button{overflow-wrap:anywhere;min-width:0}

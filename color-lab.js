@@ -164,10 +164,304 @@ const palettes={Crimson:['#30272B','#594044','#923D38','#BD6455','#D3AD62'],Gold
 function character(cs,bg){let [dark,mut,base,hi,gold]=cs;return svg(`<rect width="340" height="295" fill="${bg}"/><circle cx="170" cy="145" r="119" fill="none" stroke="#B9A98E"/><circle cx="170" cy="145" r="125" fill="none" stroke="#B9A98E"/><g stroke="${dark}" stroke-width="2.5" stroke-linejoin="round"><path d="M114 105 Q93 15 170 12 Q246 15 226 105 L246 203 H94Z" fill="${base}"/><path d="M117 113 Q105 33 170 23 Q230 33 222 113" fill="${hi}"/><path d="M129 78 Q170 25 211 78 L205 116 Q195 142 170 146 Q145 142 135 116Z" fill="#C8A68D"/><path d="M124 55 L138 22 L156 40 L170 14 L188 40 L203 22 L216 55 L170 49Z" fill="${gold}"/><path d="M126 80 L179 47 L214 86 L206 58 L177 48 L140 62Z" fill="${dark}"/><path d="M134 127 L170 145 L207 127 L228 149 L278 174 L304 276 H248 L229 225 L240 295 H100 L111 225 L92 276 H36 L62 174 L112 149Z" fill="${base}"/><path d="M118 142 L170 156 L222 142 L207 172 L170 186 L133 172Z" fill="${dark}"/><path d="M74 182 L112 167 L88 254 L55 267Z M266 182 L228 167 L252 254 L285 267Z" fill="${mut}"/><path d="M120 160 L136 170 L116 188 L98 177Z M220 160 L204 170 L224 188 L242 177Z" fill="${gold}"/><path d="M137 175 L156 208 L135 224 L123 216 L144 205 L128 183Z M203 175 L184 208 L205 224 L217 216 L196 205 L212 183Z" fill="${mut}"/><path d="M170 167 L181 185 L170 201 L159 185Z" fill="${gold}"/><path d="M163 227 H177 L190 295 H150Z" fill="${mut}"/><path d="M114 218 H226 L221 238 H119Z" fill="${dark}"/><circle cx="170" cy="228" r="12" fill="${gold}"/><circle cx="170" cy="228" r="6" fill="${dark}"/></g><g fill="${dark}"><ellipse cx="153" cy="91" rx="4" ry="3"/><ellipse cx="186" cy="91" rx="4" ry="3"/></g><path d="M159 110 Q170 118 181 110" stroke="#72564A" stroke-width="1.5" fill="none"/>`)}
 const atmos={Daylight:{bg:'#D3DEE3',key:'#F8E8C8',fill:'#A5BCE0'},Overcast:{bg:'#B6C2CA',key:'#DAE4EF',fill:'#B0B8C9'},Sunset:{bg:'#A77D88',key:'#FFAB64',fill:'#7884B4'},Moonlight:{bg:'#25354D',key:'#9DBCE4',fill:'#4A5377'},'Indoor warm':{bg:'#6D5647',key:'#FFD19A',fill:'#9A8278'},'Forest shade':{bg:'#536C5D',key:'#D5E3AE',fill:'#8EA98D'}};
 function lit(p,key,fill,power,ambient){return {...p,base:mix(p.base,key,power*.2),light:mix(p.light,key,power*.5),shadow:mix(mix(p.shadow,'#27212D',(1-ambient)*.38),fill,ambient*.42),cool:mix(p.cool,fill,ambient*.5),warm:mix(p.warm,key,power*.1)}}
-const names=['Muzzle & Beard Shadow Lab','Skin Color Zone Lab','Character Palette Lab','Color Harmony Wheel','Skin Lighting Simulator','Relative Color Temperature Simulator','Edge Control Simulator','Atmospheric Lighting Simulator','Subsurface Scattering Demonstration'];
-const descriptions=['Explore how reduced chroma and stubble change the lower face.','Compare the yellowish base, reddish cheeks and cooler zones across complexions.','Explore dominant palettes, color intensity and muted costume shadows.','Build hue relationships and copy palettes for character design.','Move the main light and vary its color, strength and ambient fill.','See how an identical color changes appearance beside different colors.','Compare hard, soft and lost edges without changing the underlying form.','Compare skin and surrounding color under different lighting environments.','Explore the warm transmitted-light effect in thin tissue such as ears.'];
-const group=['Skin & complexion','Skin & complexion','Color theory','Color theory','Lighting','Color theory','Painting technique','Lighting','Skin & complexion'];
+// Artist-directed color contrast: independent hue, chroma and relative luminance.
+// Seven independently editable color regions. Custom presets use the approved refined v3 design.
+const contrastPresets={
+ "Vast-dream": [
+  "#FE5897",
+  "#FF7397",
+  "#FE86B5",
+  "#514656",
+  "#604CC0",
+  "#B051AD",
+  "#FF859D"
+ ],
+ "Fish bowl": [
+  "#F8174F",
+  "#EF6984",
+  "#FFB446",
+  "#25292A",
+  "#274658",
+  "#85343B",
+  "#FB7F7D"
+ ],
+ "Coral-eve": [
+  "#E66687",
+  "#F0A8B4",
+  "#FEC96B",
+  "#33626A",
+  "#BB4CC2",
+  "#CC51AB",
+  "#F2A8A7"
+ ],
+ "Claw-machine": [
+  "#54AFA6",
+  "#65EB7C",
+  "#D2FE57",
+  "#862761",
+  "#C35293",
+  "#B76299",
+  "#B8F249"
+ ],
+ "Alarm": [
+  "#F12524",
+  "#FA2A2A",
+  "#F94F4F",
+  "#662624",
+  "#903032",
+  "#AE0606",
+  "#FC2C2A"
+ ],
+ "Beach-umbrella": [
+  "#D06368",
+  "#45DEDC",
+  "#8DF6FA",
+  "#66587C",
+  "#1E8594",
+  "#617982",
+  "#4FE8E6"
+ ],
+ "Not-quite": [
+  "#FF6EB1",
+  "#E2B0BB",
+  "#DAFCFD",
+  "#EB0291",
+  "#FF1AA1",
+  "#FF36A4",
+  "#CFD3C5"
+ ],
+ "City-morning": [
+  "#D14522",
+  "#CC7854",
+  "#C6B1AC",
+  "#593630",
+  "#D72907",
+  "#D6442A",
+  "#CA805D"
+ ],
+ "Tape": [
+  "#DB80E0",
+  "#CCA1CF",
+  "#BEB9C0",
+  "#835CD3",
+  "#A576BE",
+  "#B37CB6",
+  "#C8B1CE"
+ ],
+ "Neon-moon": [
+  "#DCA7C3",
+  "#EDB8A6",
+  "#FEC68B",
+  "#632ED6",
+  "#A38674",
+  "#FB8967",
+  "#F4C2AB"
+ ],
+ "Slim-Jim": [
+  "#A8E971",
+  "#ABF0B1",
+  "#B0F7EF",
+  "#39B652",
+  "#A6E654",
+  "#C4E599",
+  "#A9F1B1"
+ ],
+ "Left sock": [
+  "#049CDD",
+  "#EF85E7",
+  "#D3E09B",
+  "#035747",
+  "#016362",
+  "#037D95",
+  "#F0A9E1"
+ ],
+ "Boring": [
+  "#FA91EF",
+  "#DFC7B3",
+  "#C3FF79",
+  "#C2668F",
+  "#FE6FA3",
+  "#FF7EDA",
+  "#D3E592"
+ ],
+ "Gamer": [
+  "#6C9CE2",
+  "#94C7A9",
+  "#C3F68F",
+  "#000000",
+  "#21AE84",
+  "#2FB29D",
+  "#B1EB74"
+ ],
+ "Moldy-peach": [
+  "#FF4687",
+  "#FF806F",
+  "#FFB680",
+  "#8A000E",
+  "#DC0D46",
+  "#F12B6C",
+  "#FC8F66"
+ ],
+ "Push-pop": [
+  "#D2662D",
+  "#EBD5C6",
+  "#FF5657",
+  "#0B235E",
+  "#0D3B70",
+  "#1D5376",
+  "#EDCCBE"
+ ],
+ "Boogie": [
+  "#375E49",
+  "#67942A",
+  "#C4D87C",
+  "#35032D",
+  "#5B2F4C",
+  "#5C3A53",
+  "#87AD2C"
+ ],
+ "Scary-mermaid": [
+  "#3948D8",
+  "#873F9C",
+  "#EE4A49",
+  "#151B7A",
+  "#1E2DA6",
+  "#3948D8",
+  "#D53359"
+ ],
+ "Right-sock": [
+  "#493674",
+  "#DF1414",
+  "#E7F366",
+  "#372219",
+  "#44312A",
+  "#134393",
+  "#EF2016"
+ ],
+ "Rocket": [
+  "#9D5981",
+  "#EF724B",
+  "#E0AD85",
+  "#12257A",
+  "#1E3ABD",
+  "#3749CB",
+  "#F19C70"
+ ],
+ "Ocean / lavender": [
+  "#33AFAF",
+  "#C0EFFF",
+  "#E0F7FF",
+  "#A1A2C2",
+  "#87A5BD",
+  "#F58CC9",
+  "#FAC0E1"
+ ],
+ "Coral / teal": [
+  "#F75268",
+  "#FFD3AB",
+  "#FFE9D5",
+  "#268D91",
+  "#587F87",
+  "#A8EFDD",
+  "#CFF6EC"
+ ],
+ "Amber / blue": [
+  "#F28D32",
+  "#FFE8A4",
+  "#FFF4D2",
+  "#325CA7",
+  "#60688B",
+  "#5AD8F0",
+  "#A4EAF7"
+ ],
+ "Candy pink": [
+  "#F543A5",
+  "#FAD1E7",
+  "#FCE8F3",
+  "#8D5CB9",
+  "#A656B4",
+  "#42CBED",
+  "#97E2F5"
+ ],
+ "Lime / violet": [
+  "#A5C93C",
+  "#E2FFA1",
+  "#F0FFD0",
+  "#735093",
+  "#7F6D7E",
+  "#F5A1D7",
+  "#FACBE9"
+ ],
+ "Red / slate": [
+  "#F22B35",
+  "#FFAF86",
+  "#FFD7C2",
+  "#776F87",
+  "#955F73",
+  "#ADEA7B",
+  "#D2F3B6"
+ ],
+ "Muted jade": [
+  "#6CA49A",
+  "#C3D7A8",
+  "#E1EBD4",
+  "#5369A3",
+  "#5977A1",
+  "#D2A6AE",
+  "#E6CED2"
+ ],
+ "Golden porcelain": [
+  "#D6AF64",
+  "#FFF1CD",
+  "#FFF8E6",
+  "#9C927E",
+  "#AA9978",
+  "#B6D1D1",
+  "#D7E6E6"
+ ]
+};
+const contrastKeys=["base", "highlight", "extraHighlight", "shade", "formShadow", "bounceLight2", "bounceHighlight"];
+const contrastLabels=["Main plane", "Highlight", "Extra highlight", "Shadow", "Bounce light / Form shadow", "Bounce light #2", "Bounce highlight"];
+const contrastDefault='Left sock';
+const contrastNeutral={contrast:100,mid:50,chroma:100,variation:100,edge:100,glint:100,mode:'Expressive palette'};
+const luma=c=>{let [r,g,b]=rgb(c).map(lin);return .2126*r+.7152*g+.0722*b};
+const displayValue=c=>srgb(luma(c))/2.55;
+function contrastColor(h,s,v){if(v<=0)return '#000000';if(v>=100)return '#FFFFFF';let target=lin(v*2.55),lo=0,hi=100;for(let j=0;j<20;j++){let m=(lo+hi)/2;if(luma(hsl(h,s,m))<target)lo=m;else hi=m}return hsl(h,s,(lo+hi)/2)}
+const orbPaths=["M177 53 Q200 94 186 133 Q166 183 110 190 L82 175 L113 166 Q156 140 164 100Z", "M169 116 L179 133 Q176 145 153 161 L147 153 Q161 138 169 116Z", "M146 155 L152 148 L159 156 L150 164Z", "M23 68 Q48 18 99 19 Q145 20 155 61 Q172 108 141 132 Q111 160 75 150 Q35 149 22 115 Q15 92 23 68Z", "M47 66 Q58 43 85 40 Q113 37 122 63 Q135 92 112 107 Q96 117 68 114 Q42 108 42 87Z", "M69 61 Q76 53 84 57 Q91 64 83 71 Q73 77 68 69Z"];
+function contrastOrb(cs,id){const order=[4,5,6,0,1,2];return `<defs><clipPath id="${id}"><circle cx="100" cy="100" r="91"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="100" cy="100" r="91" fill="${cs[3]}"/>${orbPaths.map((p,i)=>`<path d="${p}" fill="${cs[order[i]]}"/>`).join('')}</g>`}
+function miniContrastOrb(cs,i){return `<svg class="cl-mini-orb" viewBox="0 0 200 200" aria-hidden="true">${contrastOrb(cs,'cl-preset-orb-'+i)}</svg>`}
+function contrastStudy(s){
+ const source=contrastKeys.map(k=>s[k]),baseH=toHsl(source[0])[0];
+ const value=source.map(displayValue),center=value.reduce((a,b)=>a+b,0)/value.length;
+ const values=value.map(v=>clamp(center+(v-center)*s.contrast/100+(s.mid-50),0,100));
+ const hueMix=(a,b,t)=>(a+(((b-a+540)%360)-180)*t+360)%360;
+ const colors=source.map((c,i)=>{let [h,sat]=toHsl(c);const hNeutral=s.mode==='Expressive palette'&&s.variation===100;const hue=hNeutral?h:s.mode==='Same hue'?baseH:hueMix(baseH,h,s.variation/100);const saturation=sat*s.chroma/100;
+  if(hNeutral&&s.chroma===100&&s.mid===50&&s.contrast===100)return c;
+  if(s.chroma===100&&hNeutral&&Math.abs(values[i]-value[i])<1e-7)return c;
+  return contrastColor(hue,saturation,values[i]);});
+ // Strength controls blend toward the neighboring region, without altering the source palette.
+ if(s.glint!==100){colors[2]=mix(colors[1],colors[2],s.glint/100);colors[6]=mix(colors[5],colors[6],s.glint/100)}
+ if(s.edge!==100){colors[5]=mix(colors[4],colors[5],s.edge/100);colors[6]=mix(colors[4],colors[6],s.edge/100)}
+ const mono=colors.map(gray),bg=s.bg,fg=luma(bg)>.37?'#35383B':'#F4F2EF';
+ function shape(x,y,cs,id){let [b,h,e,d,f,r,g]=cs;return s.form==='Cube'?`<g transform="translate(${x} ${y})" stroke-linejoin="round"><path d="M-66 -37 L6 -63 68 -32 -4 -3Z" fill="${h}"/><path d="M-66 -37 -4 -3 -4 74 -66 38Z" fill="${b}"/><path d="M-4 -3 68 -32 68 43 -4 74Z" fill="${d}"/><path d="M10 27 L62 2 62 40 10 62Z" fill="${f}"/><path d="M43 18 L55 12 55 34 43 40Z" fill="${r}"/><path d="M45 33 L51 30 51 35 45 38Z" fill="${g}"/><path d="M-39 -36 -17 -44 -9 -40 -31 -31Z" fill="${e}"/></g>`:`<g transform="translate(${x-80} ${y-80}) scale(.8)">${contrastOrb(cs,id)}</g>`}
+ const label=(x,y,t,size=12)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fg}" font-size="${size}" font-family="system-ui,sans-serif">${t}</text>`;
+ const spread=Math.round(Math.max(...colors.map(displayValue))-Math.min(...colors.map(displayValue)));
+ let art=`<rect width="600" height="272" fill="${bg}"/>${label(100,27,'VALUE ONLY')}${label(300,27,s.gray?'COLOR STUDY (GRAY)':'COLOR STUDY')}${label(500,27,'GRAYSCALE CHECK')}${shape(100,119,mono,'cl-value-orb')}${shape(300,119,s.gray?mono:colors,'cl-color-orb')}${shape(500,119,mono,'cl-gray-orb')}${label(100,220,'No hue or chroma',11)}${label(300,220,'Artist-selected color',11)}${label(500,220,'Same rendered colors',11)}${label(300,250,'All regions: '+spread+' / 100 gray-level spread',12)}`;
+ return {html:svg(art,'0 0 600 272'),colors:sw(contrastLabels,colors,s.gray)};
+}
+
+const names=['Muzzle & Beard Shadow Lab','Skin Color Zone Lab','Character Palette Lab','Color Harmony Wheel','Skin Lighting Simulator','Relative Color Temperature Simulator','Edge Control Simulator','Atmospheric Lighting Simulator','Subsurface Scattering Demonstration','Hue, Chroma & Value Contrast Lab'];
+const descriptions=['Explore how reduced chroma and stubble change the lower face.','Compare the yellowish base, reddish cheeks and cooler zones across complexions.','Explore dominant palettes, color intensity and muted costume shadows.','Build hue relationships and copy palettes for character design.','Move the main light and vary its color, strength and ambient fill.','See how an identical color changes appearance beside different colors.','Compare hard, soft and lost edges without changing the underlying form.','Compare skin and surrounding color under different lighting environments.','Explore the warm transmitted-light effect in thin tissue such as ears.','Study painterly color variation with simplified spheres and cubes, separate from value contrast.'];
+const group=['Skin & complexion','Skin & complexion','Color theory','Color theory','Lighting','Color theory','Painting technique','Lighting','Skin & complexion','Color theory'];
 const lessons=[["Dark facial hair remains visible as short stubble and hair beneath the skin after shaving. Dense, dark hair can make the upper lip, chin and jaw look gray, olive or blue-gray; lighter or sparse hair usually creates a subtler effect.", "The muzzle can also look cool simply because it is less red or less chromatic than the cheeks. A muted brown often works better than literal blue on golden or deep skin.", "Keep the underlying complexion and facial values. Smooth, hairless skin does not need a beard-shaped gray zone."], ["<strong>Yellow / golden:</strong> Often the natural complexion or a less rosy forehead. Melanin and carotenoids contribute golden or yellow-brown tones; differences in skin thickness and visible blood coloration can make this warmth more apparent. The forehead is not always yellow.", "<strong>Red / pink:</strong> Hemoglobin in small blood vessels contributes warmth, particularly around the cheeks, nose, ears and lips. Flushing increases blood flow near the surface; its visibility varies with pigmentation.", "<strong>Blue / blue-gray:</strong> Dark stubble and hair shafts in follicles can mute the upper lip, chin and jaw. Reduced redness, low chroma and cool reflected light can also create coolness without literal blue pigment. Hairless skin needs no beard-shaped zone.", "<strong>Purple / violet-gray:</strong> Thin eyelid skin can reveal the influence of underlying vessels and the orbicularis oculi muscle. Eye-socket hollows and turning temple planes can add shadows; natural pigmentation also matters. These regions may instead be pink or brown.", "<strong>Painting tip:</strong> Zones vary with anatomy, complexion and lighting, not fixed bands. Control hue, value and chroma separately; a muted brown can look cool without being blue or darker."], ["A dominant hue establishes the overall character of a palette; supporting colors provide variety, and smaller accents attract attention. Unequal color proportions often create a clearer visual hierarchy.", "Value separates major shapes and materials, while chroma controls how vivid or subdued they feel. Muted shadows can make richer colors stand out. Ivory depends more on high value than high saturation.", "Surrounding colors change how a palette is perceived. Compare warm and cool backgrounds and repeat selected colors to unify the design."], ["<strong>Monochromatic:</strong> One hue with different values and chromas. Useful for a unified, restrained mood; use light and dark variations to separate skin, fabric and armor.", "<strong>Analogous:</strong> Neighboring hues, such as yellow, orange and red. Creates gentle transitions and a shared temperature. Useful for natural skin palettes, warm costumes and atmospheric lighting.", "<strong>Complementary:</strong> Two opposite hues, such as orange and blue. Creates strong color contrast. Use one as the dominant color and the other for accents, cool shadows or focal points.", "<strong>Split-complementary:</strong> One hue and the two neighbors of its opposite. Offers contrast with more variety than a complementary pair; useful for adding secondary costume colors without losing unity.", "<strong>Triadic:</strong> Three evenly spaced hues (120° apart). Can feel lively and balanced. Use one dominant hue, a supporting color and a smaller accent to prevent competition.", "<strong>Square:</strong> Four evenly spaced hues (90° apart), forming two complementary pairs. Useful for colorful character designs; mute some hues and reserve strong chroma for important details.", "<strong>Tetradic / rectangular:</strong> Two complementary pairs with unequal spacing. Creates a versatile warm–cool palette for complex costumes and environments. Group related colors and keep one pair dominant.", "<strong>Painting tip:</strong> Harmony is a starting point, not a rule. Vary hue, value, chroma and color proportions independently. This RGB/HSL wheel differs from traditional RYB and Munsell; HSL lightness is not perceptual value."], ["Skin color combines local complexion with illumination. Planes facing the main light generally receive more light; turning planes become halftones, and planes facing away receive less direct illumination.", "Ambient and reflected light influence shadows. Warm light can make shadows appear relatively cool, but shadows are not automatically blue. Surface highlights may reflect the light color more strongly than the skin color.", "Keep the light and shadow value groups distinct. Use subtle hue and chroma changes to describe form without losing the underlying complexion."], ["A color can appear warmer, cooler, brighter or duller depending on its surroundings. This is simultaneous contrast: the center samples can be identical even when they look different.", "A muted brown or gray beside warm orange skin may appear surprisingly cool. The same color beside blue may look warm.", "Judge a color within the whole painting, not just in isolation. Compare its hue, value and chroma separately before changing it."], ["Hard edges create clear boundaries and can emphasize a focal point, a sharp change of plane or a cast shadow. Soft edges suggest gradual transitions, rounded forms or diffuse illumination.", "Lost edges occur when adjacent values and colors become similar enough that the boundary nearly disappears.", "Vary edge sharpness deliberately. Preserve strong edges where they clarify form and soften less important transitions to guide attention."], ["The environment influences both the color of direct light and the light filling shadows. Warm sunset light may create golden highlights with relatively cool shadows; overcast skies often produce softer, quieter contrasts. Forest light can introduce muted green reflected color.", "Atmospheric color can suggest time of day, weather and mood even on a white background. Cool palettes may feel calm or distant; warm palettes may feel intimate or energetic, depending on context.", "Keep the skin identity recognizable beneath the lighting. These presets are artistic interpretations rather than physical measurements."], ["Subsurface scattering occurs when light enters skin, scatters within the tissue and emerges at another point. Pigments and blood absorb wavelengths differently; transmitted light through skin often looks red or orange.", "Thin areas such as ears, fingertips and nostril edges can glow when strongly backlit. Thicker tissue transmits less light. The effect depends on light direction, intensity, tissue thickness and complexion.", "This warmth differs from a surface highlight or red blush. Use it selectively, especially near thin backlit edges. The diagrams and color response are educational approximations, not optical measurements."]];
+lessons.push([
+"<strong>Value, hue and chroma are different:</strong> Value is how light or dark a color reads; hue is its color family; chroma is its intensity relative to a neutral gray. A vivid blue and a muted orange can be nearly the same value. The grayscale check removes the hue and chroma so you can inspect the actual light-dark structure. This lab uses relative luminance as a practical digital approximation, not a literal Munsell measurement.",
+"<strong>Same-hue chroma contrast:</strong> The first cube reference shows that varying intensity within one hue creates richness without changing the color family. A muted teal beside a vivid teal can feel comparatively warmer or cooler depending on the surroundings, but saturation alone is not inherently warm or cool. Try Same hue, raise chroma, then reduce value contrast.",
+"<strong>Hue contrast at low value contrast:</strong> The second row of cubes and the pastel character show how yellow-green, turquoise and violet-blue can distinguish planes even when their grayscale values are close. This can create soft, luminous color while preserving a quiet value structure. Reduce the value spread to zero and compare the colored and grayscale forms; notice which plane boundaries disappear.",
+"<strong>Why artists use unexpected shadows:</strong> A shadow receives less direct light, but may still receive ambient light and reflected color from nearby surfaces. Blue, violet, green or gray can also be a deliberate artistic choice that separates planes or controls mood. A cool shadow is not a universal rule: light, material and environment determine physically plausible colors.",
+"<strong>Color hierarchy:</strong> The reference spheres combine a dominant color, a contrasting light or shadow, and smaller rim or highlight accents. Keep large masses unified and reserve strong accents for selected edges. A strong complementary hue can make a muted neighboring color look more vivid; it does not have to be brighter to attract attention.",
+"<strong>Painting exercise:</strong> Start with a cube and one hue. Change the chroma before adding a second hue. Then switch to an expressive palette, lower value contrast, and toggle grayscale. Restore just enough value separation for the form to read at the size you intend to paint. Use the bounce-light and highlight strength sliders sparingly. Selecting a preset resets the color adjustments to neutral so the seven supplied HEX values are displayed exactly. Value contrast at 100% and overall value at 50% preserve the original palette. Move the sliders to experiment; reselect a preset to restore its colors. If the hue bar seems to turn a color brown, the picker is usually preserving a darker value and lower brightness from the square—brown is essentially a dark orange family, not a broken hue slider. These are stylized paint studies, not a physically based light simulation."
+]);
 const range=(name,label,val,min=0,max=100,unit='%')=>({type:'range',name,label,val,min,max,unit});
 const select=(name,label,val,opts)=>({type:'select',name,label,val,opts});
 const check=(name,label,val)=>({type:'check',name,label,val});
@@ -185,7 +479,8 @@ const controls=[
 [color('sample','Center color','#C3A99C'),color('surround','Surrounding color','#CB7967'),select('preset','Quick surround','Red',['Red','Blue','Olive','Gray','Custom'])],
 [color('base','Object color','#BC8870'),color('bg','Background color','#DAD4C8'),range('soft','Edge softness',35),range('lost','Lost-edge strength',35),check('gray','View grayscale values',false)],
 [cskin('Warm tan'),select('env','Environment','Sunset',Object.keys(atmos)),range('power','Main light strength',75),range('ambient','Ambient fill',55),...viewControls,...lights,...lightColors(atmos.Sunset.key,atmos.Sunset.fill),color('bg','Background color',atmos.Sunset.bg),check('gray','View grayscale values',false)],
-[cskin('Peach'),select('tissue','Tissue example','Head (ear)',['Head (ear)','Ear','Finger']),...lightColors('#FFFFFF','#E4DBD4'),range('softness','Normal smoothing',0),range('back','Backlight intensity',70),range('thick','Tissue thickness',35),range('side','Backlight angle',155,0,180,'°'),color('light','Light color','#FFE0B1'),check('diagram','Show light path',true)]
+[cskin('Peach'),select('tissue','Tissue example','Head (ear)',['Head (ear)','Ear','Finger']),...lightColors('#FFFFFF','#E4DBD4'),range('softness','Normal smoothing',0),range('back','Backlight intensity',70),range('thick','Tissue thickness',35),range('side','Backlight angle',155,0,180,'°'),color('light','Light color','#FFE0B1'),check('diagram','Show light path',true)],
+[select('form','Study form','Sphere',['Sphere','Cube']),select('mode','Color approach','Expressive palette',['Same hue','Expressive palette']),select('preset','Palette preset',contrastDefault,[...Object.keys(contrastPresets),'Custom']),range('contrast','Value contrast',100,0,200),range('mid','Overall value',50),range('chroma','Chroma strength',100),range('variation','Hue variation',100),...contrastKeys.map((k,i)=>color(k,contrastLabels[i],contrastPresets[contrastDefault][i])),range('edge','Bounce light #2 strength',100),range('glint','Extra / bounce highlight strength',100),color('bg','Background','#FFFFFF'),check('gray','View grayscale values',false)]
 ];
 const defaults=controls.map((cs,i)=>({...Object.fromEntries(cs.map(c=>[c.name,c.val])),...([0,1,4,7,8].includes(i)?{yaw:i===8?42:0,pitch:0,zoom:1}:{})}));
 const states=defaults.map(x=>({...x,disabled:{}}));let active=0;
@@ -226,20 +521,21 @@ case 4:case 7:{let a={bg:i===7?s.bg:'#D8D6D0',key:s.key,fill:s.fill},power=s.pow
 case 5:return {html:svg(`<rect x="0" y="0" width="166" height="245" rx="8" fill="${s.surround}"/><rect x="174" y="0" width="166" height="245" rx="8" fill="#BDBDBD"/><rect x="42" y="70" width="82" height="95" rx="3" fill="${s.sample}"/><rect x="216" y="70" width="82" height="95" rx="3" fill="${s.sample}"/>`,'0 0 340 245'),colors:sw(['Center (both)','Surround','Neutral'],[s.sample,s.surround,'#BDBDBD'])};
 case 6:{let g=s.gray?gray:x=>x,b=g(s.base),bg=g(s.bg),l=mix(b,'#FFFFFF',.34),d=mix(b,'#302B2A',.45),lost=mix(d,bg,s.lost/100);return {html:svg(defs(`<radialGradient id="clball" cx="29%" cy="25%" r="80%"><stop offset="0" stop-color="${l}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></radialGradient><filter id="clblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${s.soft/100*8}"/></filter><linearGradient id="cllost"><stop stop-color="${l}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${lost}"/></linearGradient>`)+`<rect width="340" height="185" fill="${bg}"/><circle cx="59" cy="86" r="42" fill="url(#clball)"/><circle cx="170" cy="86" r="42" fill="url(#clball)" filter="url(#clblur)"/><circle cx="281" cy="86" r="42" fill="url(#cllost)"/>`,'0 0 340 185'),colors:sw(['Light','Base','Dark','Lost edge','Background'],[l,b,d,lost,bg])}}
 case 8:return scatteringStudy(p,s);
+case 9:return contrastStudy(s);
 
 }}
 
 const hsv=(h,s,v)=>{let f=n=>{let k=(n+h/60)%6;return 255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))};return hex([f(5),f(3),f(1)])};
 const toHsv=c=>{let [r,g,b]=rgb(c).map(x=>x/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b),h=d?(v===r?(g-b)/d:v===g?(b-r)/d+2:(r-g)/d+4)*60:0;return [(h+360)%360,v?d/v:0,v]};
-function colorEditor(c,v,id){return `<div class="cl-field cl-color-field"><label for="${id}-toggle">${c.label}</label><input id="${id}" name="${c.name}" type="hidden" value="${v}"><details class="cl-picker"><summary id="${id}-toggle"><span class="cl-picker-chip" style="background:${v}"></span><output for="${id}">${v.toUpperCase()}</output><span class="cl-picker-chevron" aria-hidden="true">▾</span></summary><div class="cl-picker-body"><div class="cl-picker-top"><span>Color picker</span><button type="button" class="cl-picker-size" aria-pressed="false">Enlarge</button></div><div class="cl-sv" tabindex="0" role="group" aria-label="Saturation and brightness: arrow keys adjust color"><span class="cl-sv-marker"></span></div><label>Hue<input class="cl-picker-hue" type="range" min="0" max="359" value="0" aria-label="Hue"></label><div class="cl-picker-values"><label>HEX<input class="cl-picker-hex" type="text" maxlength="7" spellcheck="false" value="${v}"></label><span class="cl-picker-rgb"></span></div></div></details></div>`}
-function syncPicker(w,c){if(!w)return;let [h,s,v]=toHsv(c);if(s<.001)h=Number(w.dataset.hue||0);w.dataset.hue=h;w.dataset.sat=s;w.dataset.val=v;w.querySelector('.cl-picker-chip').style.background=c;w.querySelector('.cl-sv').style.setProperty('--picker-hue',`hsl(${h},100%,50%)`);let m=w.querySelector('.cl-sv-marker');m.style.left=(s*100)+'%';m.style.top=((1-v)*100)+'%';w.querySelector('.cl-picker-hue').value=Math.min(359,Math.round(h));let field=w.querySelector('.cl-picker-hex');if(document.activeElement!==field)field.value=c.toUpperCase();w.querySelector('.cl-picker-rgb').textContent='RGB '+rgb(c).join(', ')}
+function colorEditor(c,v,id){return `<div class="cl-field cl-color-field"><label for="${id}-toggle">${c.label}</label><input id="${id}" name="${c.name}" type="hidden" value="${v}"><details class="cl-picker"><summary id="${id}-toggle"><span class="cl-picker-chip" style="background:${v}"></span><output for="${id}">${v.toUpperCase()}</output><span class="cl-picker-chevron" aria-hidden="true">▾</span></summary><div class="cl-picker-body"><div class="cl-picker-top"><span>Color picker</span><button type="button" class="cl-picker-size" aria-pressed="false">Enlarge</button></div><div class="cl-sv" tabindex="0" role="group" aria-label="Saturation and brightness: arrow keys adjust color"><span class="cl-sv-marker"></span></div><label>Hue<input class="cl-picker-hue" type="range" min="0" max="359" value="0" aria-label="Hue"></label><span class="cl-picker-rgb cl-picker-note">Hue keeps the current saturation and brightness from the square, so very dark oranges can read as brown.</span><div class="cl-picker-values"><label>HEX<input class="cl-picker-hex" type="text" maxlength="7" spellcheck="false" value="${v}"></label><span class="cl-picker-rgb"></span></div></div></details></div>`}
+function syncPicker(w,c){if(!w)return;let [h,s,v]=toHsv(c);if(s<.001)h=Number(w.dataset.hue||0);w.dataset.hue=h;w.dataset.sat=s;w.dataset.val=v;w.querySelector('.cl-picker-chip').style.background=c;w.querySelector('.cl-sv').style.setProperty('--picker-hue',`hsl(${h},100%,50%)`);let m=w.querySelector('.cl-sv-marker');m.style.left=(s*100)+'%';m.style.top=((1-v)*100)+'%';w.querySelector('.cl-picker-hue').value=Math.min(359,Math.round(h));let field=w.querySelector('.cl-picker-hex');if(document.activeElement!==field)field.value=c.toUpperCase();let info=w.querySelector('.cl-picker-values .cl-picker-rgb');if(info)info.textContent='RGB '+rgb(c).join(', ')+' · HSV '+Math.round(h)+'° '+Math.round(s*100)+'% '+Math.round(v*100)+'%';}
 function wirePicker(w){let hidden=w.querySelector('input[type=hidden]'),sv=w.querySelector('.cl-sv'),hue=w.querySelector('.cl-picker-hue'),field=w.querySelector('.cl-picker-hex'),size=w.querySelector('.cl-picker-size');let current=()=>[Number(w.dataset.hue),Number(w.dataset.sat),Number(w.dataset.val)];function apply(h,s,v){w.dataset.hue=h;hidden.value=hsv(h,s,v);hidden.dispatchEvent(new Event('input',{bubbles:true}));}function point(e){let b=sv.getBoundingClientRect(),[h]=current();apply(h,clamp((e.clientX-b.left)/b.width),1-clamp((e.clientY-b.top)/b.height))}sv.addEventListener('pointerdown',e=>{if(e.button!==0)return;sv.setPointerCapture(e.pointerId);point(e);e.preventDefault()});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))point(e)});sv.addEventListener('keydown',e=>{let [h,s,v]=current(),step=e.shiftKey?.1:.02;if(e.key==='ArrowLeft')s-=step;else if(e.key==='ArrowRight')s+=step;else if(e.key==='ArrowUp')v+=step;else if(e.key==='ArrowDown')v-=step;else return;e.preventDefault();apply(h,clamp(s),clamp(v))});hue.addEventListener('input',()=>{let [,s,v]=current();apply(Number(hue.value),s,v)});function commit(){let c=field.value.trim();if(/^#?[0-9a-f]{6}$/i.test(c)){hidden.value='#'+c.replace('#','').toUpperCase();hidden.dispatchEvent(new Event('input',{bubbles:true}));field.value=hidden.value}else field.value=hidden.value}field.addEventListener('change',commit);field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit()}});size.onclick=()=>{let big=w.classList.toggle('cl-picker-large');size.textContent=big?'Shrink':'Enlarge';size.setAttribute('aria-pressed',String(big))};syncPicker(w,hidden.value)}
 
-function mount(host){if(host.querySelector('.cl-shell'))return;host.innerHTML=`<section class="cl-shell"><header class="cl-header"><div><div class="cl-kicker">NERINCHIVE / INTERACTIVE STUDIES</div><h1>Color Lab</h1><p class="muted">Explore skin, color relationships, light and painting techniques.</p></div><div class="cl-header-tools"><span class="cl-count">09 STUDIES</span></div></header><div class="cl-layout"><aside class="cl-menu" aria-label="Color Lab studies"></aside><section class="cl-panel" aria-label="Selected study"></section></div></section>`;window.LabDensity?.sync(host);let menu=host.querySelector('.cl-menu'),panel=host.querySelector('.cl-panel');
-function open(i){active=i;let s=states[i];menu.innerHTML=[...new Set(group)].map(g=>`<div class="cl-group"><h3>${g}</h3>${names.map((n,j)=>group[j]===g?`<button type="button" data-study="${j}" ${i===j?'aria-current="page"':''}><span>${String(j+1).padStart(2,'0')}</span>${n}</button>`:'').join('')}</div>`).join('');panel.innerHTML=`<div class="cl-panelhead"><div class="cl-kicker">STUDY ${String(i+1).padStart(2,'0')} / ${group[i].toUpperCase()}</div><h2>${names[i]}</h2><p class="muted">${descriptions[i]}</p></div><div class="cl-study"><div class="cl-display"><div class="cl-stage ${i===3?'cl-wheel':[0,1,4,7].includes(i)?'cl-head':''}"></div>${[0,1,4,7].includes(i)?'<p class="cl-drag-hint">Drag to rotate or tilt · Scroll or pinch to zoom · Double-click to reset view.</p>':''}${i===8?'<p class="cl-drag-hint cl-sss-hint" hidden>Drag to rotate both heads · Scroll or pinch to zoom · Double-click to reset view. Choose Ear or Finger to view the tissue diagram.</p>':''}${i===6?'<div class="cl-three"><span>Hard edge</span><span>Soft edge</span><span>Lost edge</span></div>':''}${i===5?'<div class="cl-two"><span>Colored surround</span><span>Neutral surround</span></div>':''}<div class="cl-swatches" aria-label="Study palette"></div><div class="cl-actions"><button type="button" class="cl-copy-all">Copy palette</button><span class="cl-status" role="status" aria-live="polite"></span></div><section class="cl-lesson" aria-labelledby="cl-lesson-title"><h3 id="cl-lesson-title">What does this teach me?</h3>${lessons[i].map(note=>`<p>${note}</p>`).join('')}</section></div><div class="cl-controls"><div class="cl-controls-head"><h3>Adjust the study</h3><button type="button" class="cl-reset">Reset study</button></div>${i===1?groupToggle('zones','All facial color zones'):''}${controls[i].map(c=>{let v=s[c.name],id='cl-'+c.name;return c.type==='range'?(zoneSwitch(i,c.name)?rangeEditor(c,v,id,s):`<div class="cl-field"><label for="${id}">${c.label}<output for="${id}">${v}${c.unit}</output></label><input id="${id}" name="${c.name}" type="range" min="${c.min}" max="${c.max}" value="${v}"></div>`):c.type==='select'?`<div class="cl-field"><label for="${id}">${c.label}</label><select id="${id}" name="${c.name}">${c.opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`:c.type==='color'?colorEditor(c,v,id):`<label class="cl-check"><input name="${c.name}" type="checkbox" ${v?'checked':''}> ${c.label}</label>`}).join('')}</div></div>`;
+function mount(host){if(host.querySelector('.cl-shell'))return;host.innerHTML=`<section class="cl-shell"><header class="cl-header"><div><div class="cl-kicker">NERINCHIVE / INTERACTIVE STUDIES</div><h1>Color Lab</h1><p class="muted">Explore skin, color relationships, light and painting techniques.</p></div><div class="cl-header-tools"><span class="cl-count">10 STUDIES</span></div></header><div class="cl-layout"><aside class="cl-menu" aria-label="Color Lab studies"></aside><section class="cl-panel" aria-label="Selected study"></section></div></section>`;window.LabDensity?.sync(host);let menu=host.querySelector('.cl-menu'),panel=host.querySelector('.cl-panel');
+function open(i){active=i;let s=states[i];menu.innerHTML=[...new Set(group)].map(g=>`<div class="cl-group"><h3>${g}</h3>${names.map((n,j)=>group[j]===g?`<button type="button" data-study="${j}" ${i===j?'aria-current="page"':''}><span>${String(j+1).padStart(2,'0')}</span>${n}</button>`:'').join('')}</div>`).join('');panel.innerHTML=`<div class="cl-panelhead"><div class="cl-kicker">STUDY ${String(i+1).padStart(2,'0')} / ${group[i].toUpperCase()}</div><h2>${names[i]}</h2><p class="muted">${descriptions[i]}</p></div><div class="cl-study ${i===9?'cl-contrast-study':''}"><div class="cl-display"><div class="cl-stage ${i===3?'cl-wheel':[0,1,4,7].includes(i)?'cl-head':''}"></div>${[0,1,4,7].includes(i)?'<p class="cl-drag-hint">Drag to rotate or tilt · Scroll or pinch to zoom · Double-click to reset view.</p>':''}${i===8?'<p class="cl-drag-hint cl-sss-hint" hidden>Drag to rotate both heads · Scroll or pinch to zoom · Double-click to reset view. Choose Ear or Finger to view the tissue diagram.</p>':''}${i===6?'<div class="cl-three"><span>Hard edge</span><span>Soft edge</span><span>Lost edge</span></div>':''}${i===5?'<div class="cl-two"><span>Colored surround</span><span>Neutral surround</span></div>':''}<div class="cl-swatches" aria-label="Study palette"></div>${i===9?`<div class="cl-contrast-presets" aria-label="Palette examples">${Object.entries(contrastPresets).map(([name,cs],j)=>`<button type="button" data-contrast-preset="${name}" aria-pressed="${s.preset===name}" title="${name}">${miniContrastOrb(cs,j)}<span>${name}</span></button>`).join('')}</div>`:''}<div class="cl-actions"><button type="button" class="cl-copy-all">Copy palette</button><span class="cl-status" role="status" aria-live="polite"></span></div><section class="cl-lesson" aria-labelledby="cl-lesson-title"><h3 id="cl-lesson-title">What does this teach me?</h3>${lessons[i].map(note=>`<p>${note}</p>`).join('')}</section></div><div class="cl-controls"><div class="cl-controls-head"><h3>Adjust the study</h3><button type="button" class="cl-reset">Reset study</button></div>${i===1?groupToggle('zones','All facial color zones'):''}${controls[i].map(c=>{let v=s[c.name],id='cl-'+c.name;return c.type==='range'?(zoneSwitch(i,c.name)?rangeEditor(c,v,id,s):`<div class="cl-field"><label for="${id}">${c.label}<output for="${id}">${v}${c.unit}</output></label><input id="${id}" name="${c.name}" type="range" min="${c.min}" max="${c.max}" value="${v}"></div>`):c.type==='select'?`<div class="cl-field"><label for="${id}">${c.label}</label><select id="${id}" name="${c.name}">${c.opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`:c.type==='color'?colorEditor(c,v,id):`<label class="cl-check"><input name="${c.name}" type="checkbox" ${v?'checked':''}> ${c.label}</label>`}).join('')}</div></div>`;
 let stage=panel.querySelector('.cl-stage'),swatches=panel.querySelector('.cl-swatches'),status=panel.querySelector('.cl-status'),current;
-function refresh(){let raw=states[i],s=effective(i,raw);current=renderStudy(i,s);if(i===8)panel.querySelector('.cl-sss-hint').hidden=s.tissue!=='Head (ear)';if([0,1,4,7].includes(i)){let canvas=stage.querySelector('canvas');if(!canvas){stage.innerHTML='<canvas width="680" height="590" role="img" aria-label="Rotatable facial plane study"></canvas>';canvas=stage.querySelector('canvas')}let p=skin[s.skin],o={...s};if(i===0)Object.assign(o,{beardMode:true,beard:s.beard/100,zones:{yellow:.2,red:.6,blue:0,violet:.3}});if(i===1)Object.assign(o,{zones:{yellow:s.yellow/100,red:s.red/100,blue:s.blue/100,violet:s.violet/100},vividZones:true,key:s.key,fill:s.fill});if(i===4||i===7){let a={bg:i===7?s.bg:'#D8D6D0',key:s.key,fill:s.fill};Object.assign(o,{key:a.key,fill:a.fill,bg:a.bg,power:s.power/100*1.35,ambient:s.ambient/100*.85})}if(i===7)stage.style.backgroundColor=s.clay||s.gray?gray(o.bg):o.bg;renderImportedHead(canvas,p,o)}else if(i===8&&s.tissue==='Head (ear)'){if(!stage.querySelector('.cl-sss-pair'))stage.innerHTML='<div class="cl-sss-pair"><div><b>Surface light only</b><canvas width="410" height="410"></canvas></div><div><b>With transmitted light</b><canvas width="410" height="410"></canvas></div></div>';let angle=s.side*Math.PI/180,amount=s.back/100*(Math.max(0,-Math.cos(angle))+Math.sin(angle)*.35)*(1-s.thick/100*.9);let opts={yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,softness:s.softness,key:s.key,fill:s.fill,power:.8,ambient:.38,bg:'#626265',az:-35,el:38,transmission:mix('#F04428',s.light,.25),sideSign:s.yaw>=0?-1:1,zones:{yellow:0,red:.2,blue:0,violet:0}};let cv=stage.querySelectorAll('canvas');renderImportedHead(cv[0],skin[s.skin],opts);renderImportedHead(cv[1],skin[s.skin],{...opts,sss:amount});stage.classList.add('cl-head')}else {stage.innerHTML=current.html;if(i===8)stage.classList.remove('cl-head')}swatches.innerHTML=current.colors.map(({n,c,show})=>`<button type="button" data-color="${c}" title="Copy ${n}: ${c}"><span class="cl-chip" style="background:${show}"></span><span>${n}</span><small>${c.toUpperCase()}</small></button>`).join('');for(let c of controls[i]){let el=panel.querySelector(`[name="${c.name}"]`),out=panel.querySelector(`output[for="cl-${c.name}"]`);if(c.type==='check')el.checked=raw[c.name];else if(String(el.value).toLowerCase()!==String(raw[c.name]).toLowerCase())el.value=raw[c.name];if(c.type==='range'&&zoneSwitch(i,c.name)){const on=isOn(raw,c.name),toggle=panel.querySelector(`[data-range-toggle="${c.name}"]`);el.disabled=!on;toggle.checked=on;toggle.nextElementSibling.textContent=on?'On':'Off';el.closest('.cl-range-field').classList.toggle('cl-range-off',!on)}if(i===8){let wrap=el.closest('.cl-field,.cl-check');if(wrap)wrap.hidden=(['key','fill','softness'].includes(c.name)&&s.tissue!=='Head (ear)')||(c.name==='diagram'&&s.tissue==='Head (ear)')}if(c.type==='color')syncPicker(el.closest('.cl-color-field'),s[c.name]);if(out)out.textContent=c.type==='range'?(!isOn(raw,c.name)?'Off · '+raw[c.name]+c.unit:i===1&&c.name==='zone'&&zoneKeys.some(k=>isOn(raw,k)&&raw[k]!==raw.zone)?'Mixed':raw[c.name]+c.unit):s[c.name].toUpperCase()}if(i===1)syncGroup(panel,'zones',zoneKeys,raw)}
-panel.querySelectorAll('.cl-color-field').forEach(wirePicker);refresh();panel.querySelector('.cl-controls').addEventListener('input',e=>{let el=e.target;if(el.dataset.rangeToggle){if(zoneSwitch(i,el.dataset.rangeToggle)){setEnabled(s,[el.dataset.rangeToggle],el.checked);refresh()}return}if(el.dataset.groupToggle){if(i===1&&el.dataset.groupToggle==='zones'){setEnabled(s,zoneKeys,el.checked);refresh()}return}let c=controls[i].find(c=>c.name===el.name);if(!c||c.type==='range'&&zoneSwitch(i,c.name)&&!isOn(s,c.name))return;s[c.name]=c.type==='range'?Number(el.value):c.type==='check'?el.checked:el.value;if(i===1&&c.name==='zone'){for(const k of zoneKeys)if(isOn(s,k))s[k]=s.zone}if(i===1){if(c.name==='temp'&&s.temp!=='Custom'){[s.key,s.fill]={Warm:['#FFE2B7','#B7C6E4'],Neutral:['#FFFFFF','#FFFFFF'],Cool:['#CDDEFF','#E9CDB9']}[s.temp]}else if(['key','fill'].includes(c.name))s.temp='Custom'}if(i===7&&c.name==='env'){s.key=atmos[s.env].key;s.fill=atmos[s.env].fill;s.bg=atmos[s.env].bg}if(i===5){if(c.name==='preset'&&s.preset!=='Custom')s.surround={Red:'#CB7967',Blue:'#8D9EB7',Olive:'#8D9C78',Gray:'#B7B7B7'}[s.preset];if(c.name==='surround')s.preset='Custom'}refresh()});
+function refresh(){let raw=states[i],s=effective(i,raw);current=renderStudy(i,s);if(i===8)panel.querySelector('.cl-sss-hint').hidden=s.tissue!=='Head (ear)';if([0,1,4,7].includes(i)){let canvas=stage.querySelector('canvas');if(!canvas){stage.innerHTML='<canvas width="680" height="590" role="img" aria-label="Rotatable facial plane study"></canvas>';canvas=stage.querySelector('canvas')}let p=skin[s.skin],o={...s};if(i===0)Object.assign(o,{beardMode:true,beard:s.beard/100,zones:{yellow:.2,red:.6,blue:0,violet:.3}});if(i===1)Object.assign(o,{zones:{yellow:s.yellow/100,red:s.red/100,blue:s.blue/100,violet:s.violet/100},vividZones:true,key:s.key,fill:s.fill});if(i===4||i===7){let a={bg:i===7?s.bg:'#D8D6D0',key:s.key,fill:s.fill};Object.assign(o,{key:a.key,fill:a.fill,bg:a.bg,power:s.power/100*1.35,ambient:s.ambient/100*.85})}if(i===7)stage.style.backgroundColor=s.clay||s.gray?gray(o.bg):o.bg;renderImportedHead(canvas,p,o)}else if(i===8&&s.tissue==='Head (ear)'){if(!stage.querySelector('.cl-sss-pair'))stage.innerHTML='<div class="cl-sss-pair"><div><b>Surface light only</b><canvas width="410" height="410"></canvas></div><div><b>With transmitted light</b><canvas width="410" height="410"></canvas></div></div>';let angle=s.side*Math.PI/180,amount=s.back/100*(Math.max(0,-Math.cos(angle))+Math.sin(angle)*.35)*(1-s.thick/100*.9);let opts={yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,softness:s.softness,key:s.key,fill:s.fill,power:.8,ambient:.38,bg:'#626265',az:-35,el:38,transmission:mix('#F04428',s.light,.25),sideSign:s.yaw>=0?-1:1,zones:{yellow:0,red:.2,blue:0,violet:0}};let cv=stage.querySelectorAll('canvas');renderImportedHead(cv[0],skin[s.skin],opts);renderImportedHead(cv[1],skin[s.skin],{...opts,sss:amount});stage.classList.add('cl-head')}else {stage.innerHTML=current.html;if(i===8)stage.classList.remove('cl-head')}swatches.innerHTML=current.colors.map(({n,c,show})=>`<button type="button" data-color="${c}" title="Copy ${n}: ${c}"><span class="cl-chip" style="background:${show}"></span><span>${n}</span><small>${c.toUpperCase()}</small></button>`).join('');for(let c of controls[i]){let el=panel.querySelector(`[name="${c.name}"]`),out=panel.querySelector(`output[for="cl-${c.name}"]`);if(c.type==='check')el.checked=raw[c.name];else if(String(el.value).toLowerCase()!==String(raw[c.name]).toLowerCase())el.value=raw[c.name];if(c.type==='range'&&zoneSwitch(i,c.name)){const on=isOn(raw,c.name),toggle=panel.querySelector(`[data-range-toggle="${c.name}"]`);el.disabled=!on;toggle.checked=on;toggle.nextElementSibling.textContent=on?'On':'Off';el.closest('.cl-range-field').classList.toggle('cl-range-off',!on)}if(i===8){let wrap=el.closest('.cl-field,.cl-check');if(wrap)wrap.hidden=(['key','fill','softness'].includes(c.name)&&s.tissue!=='Head (ear)')||(c.name==='diagram'&&s.tissue==='Head (ear)')}if(c.type==='color')syncPicker(el.closest('.cl-color-field'),s[c.name]);if(out)out.textContent=c.type==='range'?(!isOn(raw,c.name)?'Off · '+raw[c.name]+c.unit:i===1&&c.name==='zone'&&zoneKeys.some(k=>isOn(raw,k)&&raw[k]!==raw.zone)?'Mixed':raw[c.name]+c.unit):s[c.name].toUpperCase()}if(i===1)syncGroup(panel,'zones',zoneKeys,raw);if(i===9)panel.querySelectorAll('[data-contrast-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.contrastPreset===raw.preset)))}
+panel.querySelectorAll('.cl-color-field').forEach(wirePicker);if(i===9)panel.querySelector('.cl-contrast-presets').addEventListener('click',e=>{const b=e.target.closest('[data-contrast-preset]');if(!b)return;const sel=panel.querySelector('#cl-preset');sel.value=b.dataset.contrastPreset;sel.dispatchEvent(new Event('input',{bubbles:true}))});refresh();panel.querySelector('.cl-controls').addEventListener('input',e=>{let el=e.target;if(el.dataset.rangeToggle){if(zoneSwitch(i,el.dataset.rangeToggle)){setEnabled(s,[el.dataset.rangeToggle],el.checked);refresh()}return}if(el.dataset.groupToggle){if(i===1&&el.dataset.groupToggle==='zones'){setEnabled(s,zoneKeys,el.checked);refresh()}return}let c=controls[i].find(c=>c.name===el.name);if(!c||c.type==='range'&&zoneSwitch(i,c.name)&&!isOn(s,c.name))return;s[c.name]=c.type==='range'?Number(el.value):c.type==='check'?el.checked:el.value;if(i===1&&c.name==='zone'){for(const k of zoneKeys)if(isOn(s,k))s[k]=s.zone}if(i===1){if(c.name==='temp'&&s.temp!=='Custom'){[s.key,s.fill]={Warm:['#FFE2B7','#B7C6E4'],Neutral:['#FFFFFF','#FFFFFF'],Cool:['#CDDEFF','#E9CDB9']}[s.temp]}else if(['key','fill'].includes(c.name))s.temp='Custom'}if(i===7&&c.name==='env'){s.key=atmos[s.env].key;s.fill=atmos[s.env].fill;s.bg=atmos[s.env].bg}if(i===9){if(c.name==='preset'&&s.preset!=='Custom'){contrastKeys.forEach((k,j)=>s[k]=contrastPresets[s.preset][j]);Object.assign(s,contrastNeutral);}else if(contrastKeys.includes(c.name)){s.preset='Custom'}}if(i===5){if(c.name==='preset'&&s.preset!=='Custom')s.surround={Red:'#CB7967',Blue:'#8D9EB7',Olive:'#8D9C78',Gray:'#B7B7B7'}[s.preset];if(c.name==='surround')s.preset='Custom'}refresh()});
 // input is supported on current Safari and Chromium; change covers older select implementations.
 panel.querySelector('.cl-controls').addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 panel.querySelector('.cl-reset').onclick=()=>{Object.assign(s,defaults[i],{disabled:{}});refresh();status.textContent='Study reset.'};
@@ -260,6 +556,13 @@ if(i===3){let drag=false;function hue(e,requireRing){if(!isOn(s,'hue'))return fa
 }
 menu.addEventListener('click',e=>{let b=e.target.closest('[data-study]');if(!b)return;open(Number(b.dataset.study));if(window.innerWidth<=700)panel.scrollIntoView({block:'start',behavior:'smooth'})});open(active);
 }
-document.addEventListener('click',e=>{const inside=e.target.closest?.('.cl-color-field');document.querySelectorAll('.cl-picker[open]').forEach(picker=>{if(!inside||!inside.contains(picker))picker.open=false})});
+// Dismiss on an actual blank-space press, not on a slider's release/click.
+// Keeping the initial pointer target avoids accidental dismissal after a drag.
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;const t=e.target;if(!t.closest)return;
+ if(t.closest('.cl-field,.cl-check,.cl-toggle-group,button,input,select,textarea,label,summary,a,[role=button],.cl-head,.cl-wheel,.cl-swatches,.cl-lesson'))return;
+ if(t.closest('.cl-stage svg')&&t.tagName.toLowerCase()!=='svg'&&t.tagName.toLowerCase()!=='rect')return;
+ document.querySelectorAll('.cl-picker[open]').forEach(p=>p.open=false);
+},true);
 window.ColorLab={mount};
 })();
