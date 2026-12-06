@@ -98,3 +98,7 @@
 .cl-contrast-presets .cl-mini-orb{display:block;width:30px;height:30px;flex:none;background:none;box-shadow:none;border-radius:0;max-width:30px}
 .cl-contrast-study .cl-swatches{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
 .cl-contrast-study .cl-swatches button{overflow-wrap:anywhere;min-width:0}
+
+.cl-character-stage{display:flex;align-items:center;justify-content:center;background:var(--paper);min-height:240px}.cl-character-stage canvas.cl-character-image{display:block;width:auto;max-width:100%;height:auto;max-height:650px;object-fit:contain}.compact-labs .cl-character-stage canvas.cl-character-image{max-height: min(65vh,650px)}@media(max-width:700px){.compact-labs .cl-character-stage canvas.cl-character-image{max-height:560px;width:100%;object-fit:contain}}
+
+.cl-character-stage svg{display:block;width:100%;height:auto;max-height:610px;object-fit:contain}.compact-labs .cl-character-stage svg{max-height:510px}
