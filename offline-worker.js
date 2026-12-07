@@ -1,5 +1,5 @@
 'use strict';
-const scope=new URL(self.registration.scope),prefix='archive-v3:'+scope.pathname+':',SHELL=prefix+'shell-3.18.13-r5';
+const scope=new URL(self.registration.scope),prefix='archive-v3:'+scope.pathname+':',SHELL=prefix+'shell-3.18.13-r6';
 const FILES=['./','index.html','app.js','cloud.js','cloud-config.js','style.css','color-lab.css','color-lab.js','shape-lab.css','shape-lab.js','material-lab.js','material-lab.css','anatomy-lab.js','anatomy-lab.css','hand-lab-rebuilt.js','hand-gallery-rebuilt.js','hand-lab.css','perspective-lab.js','perspective-lab.css','mech-lab.css','mech-lab.js','muscle-lab.css','muscle-lab.js','muscle-data.js','muscle-explorer.js','muscle-explorer.css','compact-labs.js','head-model.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  let c=await caches.open(SHELL),index=new URL('index.html',scope).href,html=await fetch(index,{cache:'reload'});
