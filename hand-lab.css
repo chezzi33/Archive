@@ -18,3 +18,6 @@
 
 /* Stability: keep grids inside their actual available width. */
 .hl-panel,.hl-layout,.hl-work,.hl-lesson-grid{min-width:0;max-width:100%}.hl-lesson-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.hl-lesson-card{min-width:0}.hl-toolbar select{min-width:0;max-width:100%}.hl-thumbs button small{overflow-wrap:anywhere}.hl-thumbs img{aspect-ratio:4/3}.hl-menu{min-width:0}@media(max-width:650px){.hl-lesson-grid{grid-template-columns:minmax(0,1fr)}.hl-stage{min-height:260px;height:50dvh}.hl-toolbar button,.hl-stepbar button{min-height:38px}}
+
+/* Imported Hand Lab reference context menu. */
+.hl-root .hl-ref-context{position:fixed;z-index:10000;min-width:184px;padding:4px;background:var(--hp,#222629);border:1px solid var(--hl,#454e57);border-radius:6px;box-shadow:0 6px 20px #0006}.hl-root .hl-ref-context button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#f0a0a0;padding:9px 12px;border-radius:3px;white-space:nowrap;cursor:pointer}.hl-root .hl-ref-context button:hover,.hl-root .hl-ref-context button:focus-visible{background:#e56b6b20;outline:1px solid #e56b6b70}
