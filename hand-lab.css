@@ -15,12 +15,3 @@
 
 /* Translated references inside the existing cards. */
 .hl-panel{min-width:0}.hl-lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hl-lesson-card .hl-sheet-open{display:flex;flex-direction:column;width:100%;align-items:center;gap:7px;border:0;padding:8px;background:#20262c;color:var(--hm);text-align:center}.hl-sheet{display:block;width:100%;height:auto;max-height:490px;object-fit:contain;cursor:zoom-in}.hl-sheet-open span{font-size:11px}.hl-sheet-dialog{width:min(94vw,1100px);max-height:94vh;background:var(--hp,#222629);color:var(--text,#e4e8ec);border:1px solid var(--hl,#454e57);border-radius:8px;padding:14px;overflow:auto}.hl-sheet-dialog::backdrop{background:#000b}.hl-sheet-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:var(--hp,#222629);padding:8px 0;z-index:1}.hl-sheet-dialog img{display:block;width:100%;height:auto}.hl-sheet-dialog p{margin:10px 0}.hl-ref-note{font-size:13px;line-height:1.5;white-space:normal;padding:8px}.hl-lesson-card{overflow:hidden}@media(max-width:650px){.hl-lesson-grid{grid-template-columns:1fr}}
-
-/* Stability: keep grids inside their actual available width. */
-.hl-panel,.hl-layout,.hl-work,.hl-lesson-grid{min-width:0;max-width:100%}.hl-lesson-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.hl-lesson-card{min-width:0}.hl-toolbar select{min-width:0;max-width:100%}.hl-thumbs button small{overflow-wrap:anywhere}.hl-thumbs img{aspect-ratio:4/3}.hl-menu{min-width:0}@media(max-width:650px){.hl-lesson-grid{grid-template-columns:minmax(0,1fr)}.hl-stage{min-height:260px;height:50dvh}.hl-toolbar button,.hl-stepbar button{min-height:38px}}
-
-/* Imported Hand Lab reference context menu. */
-.hl-root .hl-ref-context{position:fixed;z-index:10000;min-width:184px;padding:4px;background:var(--hp,#222629);border:1px solid var(--hl,#454e57);border-radius:6px;box-shadow:0 6px 20px #0006}.hl-root .hl-ref-context button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#f0a0a0;padding:9px 12px;border-radius:3px;white-space:nowrap;cursor:pointer}.hl-root .hl-ref-context button:hover,.hl-root .hl-ref-context button:focus-visible{background:#e56b6b20;outline:1px solid #e56b6b70}
-
-/* Touch context menu: preserve scrolling and disable only the native image callout. */
-.hl-gallery img[data-personal-reference]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
