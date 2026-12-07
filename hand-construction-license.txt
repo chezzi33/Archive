@@ -1,0 +1,11 @@
+Model Information:
+* title:	Simplification of Hand
+* source:	https://sketchfab.com/3d-models/simplification-of-hand-c3a7b5169a85480ea3db9231143c4b9a
+* author:	Xill (https://sketchfab.com/Xill)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Simplification of Hand" (https://sketchfab.com/3d-models/simplification-of-hand-c3a7b5169a85480ea3db9231143c4b9a) by Xill (https://sketchfab.com/Xill) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
